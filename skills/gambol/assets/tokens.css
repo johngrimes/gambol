@@ -200,6 +200,11 @@
     --size-term: 5.5rem; /* 88px: label column of a field row */
     --size-fab: 3.5rem; /* 56px */
     --size-thumb: 2.5rem; /* 40px: file thumbnails */
+    /* Date and time inputs: the value plus the native picker icon, in ch so
+       they follow the font. */
+    --size-input-date: 19ch;
+    --size-input-time: 16ch;
+    --size-input-datetime: 30ch;
 
     /*
      * Safe areas: screen edges taken by a notch, rounded corners or the home
