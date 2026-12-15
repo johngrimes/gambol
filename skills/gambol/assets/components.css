@@ -974,6 +974,20 @@
     cursor: pointer;
   }
 
+  /* The native picker icon sits at the inline end, and Firefox exposes no
+     pseudo-element to space it, so widen the intrinsic size instead. */
+  input.gambol-input[type="date"] {
+    min-inline-size: 19ch;
+  }
+
+  input.gambol-input[type="time"] {
+    min-inline-size: 16ch;
+  }
+
+  input.gambol-input[type="datetime-local"] {
+    min-inline-size: 30ch;
+  }
+
   .gambol-input-group {
     position: relative;
     display: flex;
