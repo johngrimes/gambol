@@ -68,6 +68,10 @@ rail, a sidebar, the main column and an inspector.
 ```
 
 `gambol-workspace` is a full-height grid; each pane scrolls on its own.
+The main column is a flex column that scrolls as a whole, so its direct
+children keep their natural height (a `gambol-daystrip` or `gambol-subbar`
+is never squashed); only a `gambol-list-detail` placed directly in it
+stretches to fill the remaining height.
 `gambol-workspace-sidebar` is `--size-sidenav` wide,
 `gambol-workspace-main` takes the rest, `gambol-workspace-inspector` is
 `--size-inspector` wide. Any pane may be left out (hide the sidebar or
@@ -88,6 +92,48 @@ Phone form, below 48rem:
   focus to the row that opened it;
 - the main column gets bottom padding for the tab bar, and the FAB and any
   toasts sit above the tab bar automatically.
+
+## Sub-bar and footer bar
+
+```html
+<main class="gambol-workspace-main" id="main" tabindex="-1">
+  <header class="gambol-topbar">…</header>
+  <div class="gambol-subbar" role="region" aria-label="Review progress">
+    <span class="gambol-toolbar-grow">3 of 12 left</span>
+    <button class="gambol-btn gambol-btn-primary gambol-btn-sm gambol-hide-narrow" type="button">Mark reviewed</button>
+  </div>
+  …content…
+  <div class="gambol-footerbar" role="group" aria-label="Review actions">
+    <button class="gambol-btn gambol-btn-icon" type="button" aria-label="Previous project">…</button>
+    <button class="gambol-btn gambol-btn-primary" type="button">Mark reviewed</button>
+  </div>
+</main>
+```
+
+`gambol-subbar` is a strip of status and actions under the top bar of a
+main column (review progress, a filter summary). On wide screens it sticks
+just below a preceding sticky `gambol-topbar`; below 48rem it scrolls away
+with the content. `gambol-footerbar` is the phone's sticky bar of the main
+actions at the bottom of the main column, hidden above 48rem (put the same
+actions in the sub-bar or header there, hidden on phones with
+`gambol-hide-narrow`). It sits above the tab bar, or above the bottom safe
+area when there is no tab bar; its labelled buttons share the width; icon-only buttons keep their size.
+
+## Fixed things at the bottom of a phone screen
+
+The tab bar, a footer bar, the FAB and toasts stack up rather than cover
+each other. Each publishes its height on `:root` while present (`:has()`),
+and the ones above add them up:
+
+| Custom property | Set when | Read by |
+| --- | --- | --- |
+| `--gambol-bottom-chrome` | a visible `gambol-tabbar`, below 48rem | footer bar, FAB, toasts |
+| `--gambol-footerbar-space` | a visible `gambol-footerbar`, below 48rem | FAB, toasts |
+| `--gambol-fab-space` | a visible `gambol-fab` | toasts |
+
+A project with its own fixed bottom bar sets the matching property (for
+example `--gambol-bottom-chrome`) on `:root` itself; hide a component with
+`hidden` rather than CSS so the `:has()` checks see it gone.
 
 ## List-detail
 
@@ -137,8 +183,8 @@ action; put the rest in an overflow menu.
 
 ## Table page
 
-A `gambol-page` with a `gambol-page-header` and a `gambol-table-wrap`
-holding the table. Collapse secondary columns on phones with
+A `gambol-page` with a `gambol-page-header`, an optional `gambol-toolbar`
+(search and filters) and a `gambol-table-wrap` holding the table. Collapse secondary columns on phones with
 `gambol-hide-narrow` cells and `gambol-hide-wide` stacked lines (see the
 table in components.md) rather than relying on sideways scrolling. For long
 lists add a `gambol-load-more` or `gambol-pagination` under the table.
@@ -185,7 +231,7 @@ container before putting text in it). Consent pages use the same frame with a
 ## Bottom tab bar and FAB on a phone
 
 The tab bar and FAB are fixed to the screen. Anything a project fixes to the
-bottom edge itself must add `var(--size-bottombar) + var(--safe-bottom)` when
-a `gambol-tabbar` is present. A scrolling container that can reach under the
+bottom edge itself adds
+`var(--gambol-bottom-chrome, var(--safe-bottom))` (see above). A scrolling container that can reach under the
 tab bar needs bottom padding of the same amount (the workspace's main column
 gets it automatically).

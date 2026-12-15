@@ -83,9 +83,13 @@ Work in this order for every screen.
 ## Choosing the look
 
 Open `assets/explorer.html` in a browser. The bar at the top switches
-palette, typeface, light or dark, and compact or touch density; the address
-keeps the combination so it can be bookmarked or shared, and the link to
-`preview.html` carries it across. [references/palettes.md](references/palettes.md)
+palette, typeface, light or dark, and compact or touch density; the palette
+and typeface cards below it show every option at once and pick one on click.
+The screen gallery shows each recreated jivedrive and prana-bindu screen
+(`assets/screens/`) at desktop and phone size, and its compare view lays one
+screen out in all six palettes, all six typefaces, or light and dark side by
+side. The address keeps the combination so it can be bookmarked or shared,
+and the link to `preview.html` carries it across. [references/palettes.md](references/palettes.md)
 and [references/typefaces.md](references/typefaces.md) describe each option.
 Once a pair is chosen, its values are folded into `tokens.css` and the other
 options are removed, in a separate change.

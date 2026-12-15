@@ -71,6 +71,21 @@ column, a fieldset legend that the layout makes obvious.
 
 Space siblings with these containers rather than margins.
 
+### Toolbar
+
+```html
+<div class="gambol-toolbar">
+  <div class="gambol-input-group" role="search">…</div>
+  <button class="gambol-btn" type="button">…<span class="gambol-hide-narrow">New folder</span></button>
+  <label class="gambol-btn gambol-btn-primary gambol-file">…Upload<input type="file" multiple /></label>
+</div>
+```
+
+A row of controls above content that wraps when it runs out of room. A
+direct child with `role="search"` or the class `gambol-toolbar-grow` takes the
+spare width (and wraps onto its own line before shrinking below
+`--size-menu`); everything else keeps its natural size.
+
 ### Icon
 
 ```html
@@ -80,6 +95,15 @@ Space siblings with these containers rather than margins.
 `gambol-icon` is `--size-icon` with `--icon-stroke`; `gambol-icon-sm` is
 `--size-icon-sm` for meta lines and chips; `gambol-icon-fill` fills the
 shape (a set flag or star).
+
+Icons draw in `currentColor`. To show a user-chosen colour (a perspective's
+icon, a label's colour), use a category token: on a bare icon set
+`style="color: var(--color-category-3)"`; where a component colours its own
+icon (side nav item, rail item, icon tile, file tile, tree group header, top
+bar title) set `style="--gambol-tint: var(--color-category-3)"` on that
+component (or on the icon in a `gambol-topbar-title`), so its states keep
+working. Category colours are only guaranteed 3:1 on canvas, surface and
+subtle surface: use them for icons and marks, never for text.
 
 ## Buttons
 
@@ -97,11 +121,14 @@ shape (a set flag or star).
 | `gambol-btn-quiet` | No fill or border until hovered: toolbars, rows, icon buttons |
 | `gambol-btn-danger` | Destructive confirmation |
 | `gambol-btn-danger-quiet` | Destructive action that is not the focus (Remove, Revoke in a row) |
-| `gambol-btn-link` | Looks like a link, behaves as a button (inline in text) |
+| `gambol-btn-link` | Looks like a link, behaves as a button (inline in text): `class="gambol-btn gambol-btn-link"` |
 | `gambol-btn-flag` | A flag toggle: `aria-pressed="true"` turns the icon flag-coloured and filled |
 | `gambol-btn-sm` / `gambol-btn-lg` | `--size-control-sm` / `--size-control-lg` |
 | `gambol-btn-icon` | Square, icon only; needs `aria-label` |
 | `gambol-btn-block` | Full width |
+
+Every modifier, `gambol-btn-link` included, goes with `gambol-btn`; on its
+own a modifier does nothing.
 
 States: `:disabled` or `aria-disabled="true"` (keeps focus for a
 tooltip that explains why); `aria-busy="true"` hides the label and shows a
@@ -243,7 +270,28 @@ Groups checkboxes or radios under a legend, tighter than standalone checks.
 
 A label column `--size-term` wide beside the control, for dense panels such
 as the inspector. `gambol-field-row-value` is a read-only value in the
-control column.
+control column. The label lines up with the first line of the control, so a
+control column holding several things (an input, its parse preview and a
+row of "+1 day" buttons in a `gambol-field`) keeps the label beside the
+input.
+
+### Form row
+
+```html
+<form class="gambol-form-row">
+  <div class="gambol-field"><label class="gambol-label" for="u">Username</label><input class="gambol-input" id="u" /></div>
+  <div class="gambol-field"><label class="gambol-label" for="b">Bucket</label><input class="gambol-input" id="b" /></div>
+  <button class="gambol-btn gambol-btn-primary" type="submit">Create invite</button>
+</form>
+```
+
+Fields side by side. `gambol-field` children grow from `--size-menu` and
+wrap; everything aligns to the bottom, so a submit button lines up with the
+inputs. A hint or error under one field would push its input up, so put
+messages for the row under the whole row instead. Below 48rem the row
+stacks. Use it for
+short inline forms and for two or three related fields (start and end,
+number and unit) in a panel.
 
 ### Parse preview
 
@@ -349,6 +397,19 @@ the remove or clear button (its hit area extends past the pill). A chip can
 be an `<a>` or `<button>` (a linked project) and can hold a leading
 `gambol-icon-sm`. Long text truncates.
 
+A chip that both links and can be removed holds the link inside it, so the
+two stay separate controls:
+
+```html
+<span class="gambol-chip"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true">…</svg>
+  <a href="/projects/garden">Garden</a>
+  <button class="gambol-chip-remove" type="button" aria-label="Clear project Garden">…</button>
+</span>
+```
+
+The link inherits the chip's colour, underlines on hover and has the focus
+ring; its hit area is extended to `--size-control-sm` tall.
+
 ### Swatch picker
 
 ```html
@@ -418,6 +479,13 @@ An inline message in the content. Tone: neutral (no modifier),
 error that needs attention now and `role="status"` for anything else; render
 the container before inserting text so it is announced. Pair the tone with
 an icon and words.
+
+An empty live region waiting for a message (`<div role="alert"></div>`,
+`role="status"` or `aria-live`) adds no gap inside `gambol-stack`,
+`gambol-card-body`, `gambol-auth-panel`, `gambol-dialog-body`, `gambol-page`,
+`gambol-panel` or `gambol-field`: while `:empty` it is `display: contents`,
+which keeps it announced when text arrives. Render it with no whitespace
+inside.
 
 ### Banner
 
@@ -491,7 +559,8 @@ in a page header while changes sync. Remove it (or empty the text) when done.
 
 A small dot beside a word, for polled or background state:
 `data-state="polling"` (accent, pulsing), `"running"` (info, pulsing),
-`"idle"` (control grey), `"error"` (danger). Always next to text.
+`"idle"` (control grey), `"ok"` (success), `"error"` (danger). Always next
+to text.
 
 ### Progress
 
@@ -570,7 +639,13 @@ rail and (enlarged by `gambol-auth-brand`) on sign-in pages.
 
 Sticky at the top, padded for the top and side safe areas.
 `gambol-topbar-title` is the screen title (may be an `h1`) and truncates;
-`gambol-topbar-actions` sits at the end. Do not give the top bar a
+`gambol-topbar-actions` sits at the end. A leading icon in the title takes
+`--gambol-tint` for a user-chosen colour. The title keeps a minimum width
+(three controls wide, or 40% of the bar), so it never shrinks to a bare
+ellipsis; in a narrow column (a workspace main between sidebar and
+inspector, or a phone) keep two or three actions visible and move the rest
+into an overflow menu, or hide them with `gambol-hide-narrow` when they also
+exist elsewhere. Do not give the top bar a
 `backdrop-filter`: it would trap the phone-sheet form of any popover inside
 it.
 
@@ -994,6 +1069,35 @@ truncated), `gambol-result-snippet` (at most two lines) and
 `gambol-result-badges`. Build marks as elements from the server's match
 offsets; never inject HTML.
 
+### Details
+
+```html
+<details class="gambol-details gambol-details-warning">
+  <summary><svg class="gambol-icon" aria-hidden="true">…</svg>3 warnings</summary>
+  <div class="gambol-details-body">…</div>
+</details>
+```
+
+A styled native `<details>`: a bordered box whose `<summary>` has a chevron
+that turns down when `open`, a hover and pressed fill and the focus ring.
+`gambol-details-body` pads the revealed content. `gambol-details-warning`
+and `gambol-details-danger` colour the summary and border for a disclosure
+that carries a status (import warnings, errors). No script is needed;
+Enter and Space toggle it natively.
+
+### Stats
+
+```html
+<dl class="gambol-stats">
+  <div><dt>Actions</dt><dd>1,204</dd></div>
+  <div><dt>Projects</dt><dd>38</dd></div>
+</dl>
+```
+
+A grid of small tiles, each a large tabular value over a muted label (the
+`dd` is drawn above its `dt`, so the source order still reads label then
+value). Tiles fill as many columns as fit.
+
 ### Code block
 
 ```html
@@ -1004,7 +1108,8 @@ type = s3</code></pre>
 </div>
 ```
 
-A `pre` with a copy button (`gambol-code-copy`) in its top end corner. Give
+A `pre` with a copy button (`gambol-code-copy`) in its top end corner; below
+48rem the button moves above the block so it never covers code. Give
 a `pre` that can scroll `tabindex="0"` so keyboard users can scroll it.
 
 ### One-time secret
@@ -1101,7 +1206,8 @@ when it changes.
 ```
 
 An authorisation request: `gambol-consent` limits the card to the auth
-width; `gambol-consent-app` shows who is asking; `gambol-consent-list` lists
+width and sizes a heading inside it (`h1` to `h3`, e.g. the page's only
+`h1` on a consent page) to `--font-size-xl`; `gambol-consent-app` shows who is asking; `gambol-consent-list` lists
 the capabilities with check icons; `gambol-consent-actions` puts Deny and
 Allow side by side, stacking with Allow on top on a phone. Include a warning
 alert when the app's identity is self-declared.

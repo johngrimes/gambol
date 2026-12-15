@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en-AU" data-gambol-follower>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>User management · JiveDrive</title>
+    <link rel="stylesheet" href="../tokens.css" />
+    <link rel="stylesheet" id="gambol-palette" href="../palettes/teal-paper.css" />
+    <link rel="stylesheet" id="gambol-typeface" href="../typefaces/figtree.css" />
+    <link rel="stylesheet" href="../components.css" />
+    <script src="../switcher.js"></script>
+    <style>
+      /* JiveDrive screen only: a table cell that truncates long error text needs a width cap. */
+      .jd-error-cell { max-width: var(--size-popover); }
+    </style>
+  </head>
+  <body>
+    <!-- Lucide icons (https://lucide.dev), ISC licence: Copyright (c) Lucide Contributors. -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+      <symbol id="lucide-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+      <symbol id="lucide-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+      <symbol id="lucide-hard-drive" viewBox="0 0 24 24"><path d="M10 16h.01" /> <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <path d="M21.946 12.013H2.054" /> <path d="M6 16h.01" /></symbol>
+      <symbol id="lucide-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+      <symbol id="lucide-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol>
+      <symbol id="lucide-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+      <symbol id="lucide-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /> <path d="M20.7 3.3 9.34 14.66" /></symbol>
+      <symbol id="lucide-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+      <symbol id="lucide-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="17" x2="22" y1="8" y2="13" /> <line x1="22" x2="17" y1="8" y2="13" /></symbol>
+      <symbol id="lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    </svg>
+    <a class="gambol-skip-link" href="#main">Skip to content</a>
+    <div class="gambol-shell">
+      <header class="gambol-topbar">
+        <a class="gambol-brand" href="jivedrive-files.html"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span>JiveDrive</a>
+        <div class="gambol-topbar-actions">
+          <a class="gambol-btn gambol-btn-quiet" href="jivedrive-settings.html" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg><span class="gambol-hide-narrow">Settings</span></a>
+          <button class="gambol-btn gambol-btn-quiet" type="button" title="Click to sign out"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true">JG</span><span class="gambol-visually-hidden">Sign out </span><span class="gambol-hide-narrow">john</span></button>
+        </div>
+      </header>
+      <main class="gambol-shell-main" id="main" tabindex="-1">
+        <div class="gambol-page">
+          <div class="gambol-stack gambol-gap-sm">
+            <nav class="gambol-breadcrumbs" aria-label="Breadcrumb">
+              <ol>
+                <li><a href="jivedrive-settings.html">Settings</a></li>
+                <li><span aria-current="page">User management</span></li>
+              </ol>
+            </nav>
+            <div class="gambol-page-header">
+              <h1 class="gambol-page-title">User management</h1>
+              <p>Invite people, choose where their files are stored and keep their search index up to date.</p>
+            </div>
+          </div>
+
+          <div class="gambol-alert gambol-alert-success" role="status">
+            <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-check" /></svg>
+            <div class="gambol-alert-body">Invite for “priya” created</div>
+            <button class="gambol-alert-dismiss" type="button" aria-label="Dismiss"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button>
+          </div>
+
+          <section class="gambol-card" aria-labelledby="invite-title">
+            <div class="gambol-card-header"><h2 class="gambol-card-title" id="invite-title">Invite a user</h2></div>
+            <div class="gambol-card-body">
+              <form class="gambol-form-row">
+                <div class="gambol-field">
+                  <label class="gambol-label" for="inv-username">Username</label>
+                  <input class="gambol-input" id="inv-username" type="text" autocomplete="off" value="priya" />
+                </div>
+                <div class="gambol-field">
+                  <label class="gambol-label" for="inv-bucket">Bucket</label>
+                  <input class="gambol-input" id="inv-bucket" type="text" value="jivedrive-prod" />
+                </div>
+                <div class="gambol-field">
+                  <label class="gambol-label" for="inv-prefix">Prefix</label>
+                  <input class="gambol-input" id="inv-prefix" type="text" placeholder="users/alice/" value="users/priya/" />
+                </div>
+                <label class="gambol-check"><input class="gambol-checkbox" type="checkbox" />Admin?</label>
+                <button class="gambol-btn gambol-btn-primary" type="submit"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-link" /></svg>Create invite link</button>
+              </form>
+
+              <section class="gambol-card gambol-card-flat" aria-labelledby="link-title">
+                <div class="gambol-card-body">
+                  <h3 id="link-title">Invite link for priya</h3>
+                  <div class="gambol-field">
+                    <div class="gambol-input-group">
+                      <input class="gambol-input" type="text" value="https://drive.grimes.id.au/register?token=Hn3sV9qLw2xT8cKe" readonly aria-label="Invite link" aria-describedby="link-hint" />
+                      <button class="gambol-btn" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-copy" /></svg>Copy</button>
+                    </div>
+                    <span class="gambol-hint" id="link-hint">Expires Tue 22 Dec 2026. Send it to priya by a channel you trust; whoever opens it first can claim the account.</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="gambol-card" aria-labelledby="invites-title">
+            <div class="gambol-card-header"><h2 class="gambol-card-title" id="invites-title">Invites</h2></div>
+            <div class="gambol-card-body">
+              <div class="gambol-table-wrap">
+                <table class="gambol-table" aria-label="Invites">
+                  <thead>
+                    <tr>
+                      <th scope="col">Username</th>
+                      <th scope="col" class="gambol-hide-narrow">Role</th>
+                      <th scope="col" class="gambol-hide-narrow">Bucket / prefix</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="gambol-hide-narrow">Expires</th>
+                      <th scope="col" class="gambol-num"><span class="gambol-visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>priya<div class="gambol-hide-wide gambol-muted"><small>User · users/priya/ · expires 22 Dec 2026</small></div></td>
+                      <td class="gambol-hide-narrow">User</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/priya/</code></td>
+                      <td><span class="gambol-badge gambol-badge-warning">Pending</span></td>
+                      <td class="gambol-hide-narrow">22 Dec 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-sm" type="button" aria-label="Re-send invite for priya"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-send" /></svg><span class="gambol-hide-narrow">Re-send</span></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-sm" type="button" aria-label="Cancel invite for priya"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg><span class="gambol-hide-narrow">Cancel</span></button></span></td>
+                    </tr>
+                    <tr>
+                      <td>oliver<div class="gambol-hide-wide gambol-muted"><small>User · users/oliver/ · expires 18 Dec 2026</small></div></td>
+                      <td class="gambol-hide-narrow">User</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/oliver/</code></td>
+                      <td><span class="gambol-badge gambol-badge-warning">Pending</span></td>
+                      <td class="gambol-hide-narrow">18 Dec 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-sm" type="button" aria-label="Re-send invite for oliver"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-send" /></svg><span class="gambol-hide-narrow">Re-send</span></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-sm" type="button" aria-label="Cancel invite for oliver"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg><span class="gambol-hide-narrow">Cancel</span></button></span></td>
+                    </tr>
+                    <tr>
+                      <td>mei<div class="gambol-hide-wide gambol-muted"><small>Admin · users/mei/</small></div></td>
+                      <td class="gambol-hide-narrow">Admin</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/mei/</code></td>
+                      <td><span class="gambol-badge gambol-badge-success">Claimed</span></td>
+                      <td class="gambol-hide-narrow">—</td>
+                      <td class="gambol-num"><span class="gambol-muted">—</span></td>
+                    </tr>
+                    <tr>
+                      <td>dad<div class="gambol-hide-wide gambol-muted"><small>User · users/dad/ · expires 30 Nov 2026</small></div></td>
+                      <td class="gambol-hide-narrow">User</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/dad/</code></td>
+                      <td><span class="gambol-badge ">Expired</span></td>
+                      <td class="gambol-hide-narrow">30 Nov 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-sm" type="button" aria-label="Re-send invite for dad"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-send" /></svg><span class="gambol-hide-narrow">Re-send</span></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-sm" type="button" aria-label="Cancel invite for dad"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg><span class="gambol-hide-narrow">Cancel</span></button></span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="gambol-card" aria-labelledby="scans-title">
+            <div class="gambol-card-header">
+              <h2 class="gambol-card-title" id="scans-title">Search index scans</h2>
+              <span class="gambol-row gambol-muted" role="status"><span class="gambol-live-dot" data-state="polling"></span><small>Live</small></span>
+              <p>Refreshes every 5 seconds. “Rebuild index” in the Users table starts a scan whose progress appears here.</p>
+            </div>
+            <div class="gambol-card-body">
+              <div class="gambol-table-wrap">
+                <table class="gambol-table" aria-label="Search index scan status">
+                  <thead>
+                    <tr>
+                      <th scope="col">User</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="gambol-hide-narrow">Last run</th>
+                      <th scope="col" class="gambol-hide-narrow gambol-num">Indexed / reindexed / removed</th>
+                      <th scope="col" class="gambol-hide-narrow">Error</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>john<div class="gambol-hide-wide gambol-muted"><small>Started 2:41 pm</small></div></td>
+                      <td><span class="gambol-row"><span class="gambol-live-dot" data-state="running"></span>Running</span></td>
+                      <td class="gambol-hide-narrow">Started 2:41 pm</td>
+                      <td class="gambol-hide-narrow gambol-num">1,204 / 37 / 2</td>
+                      <td class="gambol-hide-narrow"><span class="gambol-muted">—</span></td>
+                    </tr>
+                    <tr>
+                      <td>mei<div class="gambol-hide-wide gambol-muted"><small>Today, 2:15 pm</small></div></td>
+                      <td><span class="gambol-row"><span class="gambol-live-dot" data-state="ok"></span>OK</span></td>
+                      <td class="gambol-hide-narrow">Today, 2:15 pm</td>
+                      <td class="gambol-hide-narrow gambol-num">312 / 4 / 0</td>
+                      <td class="gambol-hide-narrow"><span class="gambol-muted">—</span></td>
+                    </tr>
+                    <tr>
+                      <td>sam<div class="gambol-hide-wide gambol-muted"><small>Today, 1:58 pm</small></div><div class="gambol-hide-wide gambol-muted"><small>Could not read “Renovation 2026/Plans/site-survey.dwg”: the file is larger than the 200 MB text extraction limit</small></div></td>
+                      <td><span class="gambol-row"><span class="gambol-live-dot" data-state="error"></span>Error</span></td>
+                      <td class="gambol-hide-narrow">Today, 1:58 pm</td>
+                      <td class="gambol-hide-narrow gambol-num">88 / 0 / 0</td>
+                      <td class="gambol-hide-narrow"><div class="gambol-truncate jd-error-cell" title="Could not read “Renovation 2026/Plans/site-survey.dwg”: the file is larger than the 200 MB text extraction limit">Could not read “Renovation 2026/Plans/site-survey.dwg”: the file is larger than the 200 MB text extraction limit</div></td>
+                    </tr>
+                    <tr>
+                      <td>oliver<div class="gambol-hide-wide gambol-muted"><small>Never</small></div></td>
+                      <td><span class="gambol-row"><span class="gambol-live-dot" data-state="idle"></span>Idle</span></td>
+                      <td class="gambol-hide-narrow">Never</td>
+                      <td class="gambol-hide-narrow gambol-num">—</td>
+                      <td class="gambol-hide-narrow"><span class="gambol-muted">—</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="gambol-card" aria-labelledby="users-title">
+            <div class="gambol-card-header"><h2 class="gambol-card-title" id="users-title">Users</h2></div>
+            <div class="gambol-card-body">
+              <div class="gambol-table-wrap">
+                <table class="gambol-table" aria-label="Users">
+                  <thead>
+                    <tr>
+                      <th scope="col">Username</th>
+                      <th scope="col" class="gambol-hide-narrow">Role</th>
+                      <th scope="col" class="gambol-hide-narrow">Bucket / prefix</th>
+                      <th scope="col" class="gambol-hide-narrow">Created</th>
+                      <th scope="col" class="gambol-num"><span class="gambol-visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>john <span class="gambol-muted">(you)</span><div class="gambol-hide-wide gambol-muted"><small>Admin · users/john/</small></div></td>
+                      <td class="gambol-hide-narrow">Admin</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/john/</code></td>
+                      <td class="gambol-hide-narrow">3 Mar 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Rebuild index for john" title="Rebuild index for john"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg></button></span></td>
+                    </tr>
+                    <tr>
+                      <td>mei<div class="gambol-hide-wide gambol-muted"><small>Admin · users/mei/</small></div></td>
+                      <td class="gambol-hide-narrow">Admin</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/mei/</code></td>
+                      <td class="gambol-hide-narrow">14 Dec 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Rebuild index for mei" title="Rebuild index for mei"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg></button><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Reset passkeys for mei" title="Reset passkeys for mei"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-key-round" /></svg></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Remove mei" title="Remove mei"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-user-x" /></svg></button></span></td>
+                    </tr>
+                    <tr>
+                      <td>sam<div class="gambol-hide-wide gambol-muted"><small>User · users/sam/</small></div></td>
+                      <td class="gambol-hide-narrow">User</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/sam/</code></td>
+                      <td class="gambol-hide-narrow">19 Apr 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Rebuild index for sam" title="Rebuild index for sam"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg></button><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Reset passkeys for sam" title="Reset passkeys for sam"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-key-round" /></svg></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Remove sam" title="Remove sam"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-user-x" /></svg></button></span></td>
+                    </tr>
+                    <tr>
+                      <td>oliver<div class="gambol-hide-wide gambol-muted"><small>User · users/oliver/</small></div></td>
+                      <td class="gambol-hide-narrow">User</td>
+                      <td class="gambol-hide-narrow"><code>jivedrive-prod/users/oliver/</code></td>
+                      <td class="gambol-hide-narrow">2 Sep 2026</td>
+                      <td class="gambol-num"><span class="gambol-row gambol-gap-sm"><button class="gambol-btn gambol-push gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Rebuild index for oliver" title="Rebuild index for oliver"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg></button><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Reset passkeys for oliver" title="Reset passkeys for oliver"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-key-round" /></svg></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Remove oliver" title="Remove oliver"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-user-x" /></svg></button></span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

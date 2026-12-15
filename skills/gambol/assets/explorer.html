@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gambol explorer</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link id="gambol-palette" rel="stylesheet" href="palettes/teal-paper.css" />
+    <!-- Every typeface, for the overview's @font-face rules (no two
+         typefaces share a family name). The chosen one, #gambol-typeface,
+         comes after them so its tokens win. -->
+    <link rel="stylesheet" href="typefaces/figtree.css" />
+    <link rel="stylesheet" href="typefaces/fraunces.css" />
+    <link rel="stylesheet" href="typefaces/recursive.css" />
+    <link rel="stylesheet" href="typefaces/atkinson.css" />
+    <link rel="stylesheet" href="typefaces/bricolage.css" />
+    <link rel="stylesheet" href="typefaces/nunito.css" />
+    <link id="gambol-typeface" rel="stylesheet" href="typefaces/figtree.css" />
+    <link rel="stylesheet" href="components.css" />
+    <script src="switcher.js"></script>
+    <style>
+      /*
+       * Explorer page scaffolding only, not part of gambol. Classes start
+       * with explorer-. Tokens only, except the logical sizes of the frames
+       * the screens render in (--explorer-frame-*), which are device pixels.
+       */
+      :root {
+        --explorer-frame-desktop-width: 1280px;
+        --explorer-frame-desktop-height: 800px;
+        --explorer-frame-phone-width: 390px;
+        --explorer-frame-phone-height: 844px;
+      }
+      .explorer-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-bar);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--space-3) var(--space-6);
+        padding: calc(var(--space-3) + var(--safe-top)) calc(var(--space-4) + var(--safe-right)) var(--space-3) calc(var(--space-4) + var(--safe-left));
+        border-bottom: var(--border-width) solid var(--color-border);
+        background: var(--color-surface);
+      }
+      .explorer-header h1 { font-size: var(--font-size-lg); line-height: var(--line-height-lg); }
+      .explorer-main {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        max-width: calc(var(--size-content) * 2);
+        margin: 0 auto;
+        padding: var(--space-6) calc(var(--space-4) + var(--safe-right)) calc(var(--space-16) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
+      }
+      .explorer-main:focus { outline: none; }
+      .explorer-section { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+      .explorer-section-intro { display: flex; flex-direction: column; gap: var(--space-1); max-width: var(--size-measure); }
+
+      /* Overview cards: the whole card selects its option. */
+      .explorer-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+      .explorer-option {
+        position: relative;
+        transition: border-color var(--duration-fast) var(--easing), box-shadow var(--duration-fast) var(--easing);
+      }
+      .explorer-option:has(:checked) {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 var(--border-width) var(--color-accent), var(--shadow-raised);
+      }
+      @media (hover: hover) {
+        .explorer-option:not(:has(:checked)):hover { border-color: var(--color-border-control); }
+      }
+      .explorer-option-label { cursor: pointer; }
+      .explorer-option-label::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-container); }
+      .explorer-option-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+      .explorer-option-name { font-weight: var(--font-weight-semibold); }
+      .explorer-scheme { display: grid; grid-template-columns: calc(var(--space-8) + var(--space-2)) minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+      .explorer-swatches {
+        display: flex;
+        height: var(--space-6);
+        overflow: hidden;
+        border: var(--border-width) solid var(--color-border-control);
+        border-radius: var(--radius-control);
+        background: var(--color-canvas);
+      }
+      .explorer-swatches[data-scheme="light"] { color-scheme: light; }
+      .explorer-swatches[data-scheme="dark"] { color-scheme: dark; }
+      .explorer-swatch { flex: 1 1 0; background: var(--explorer-swatch); }
+      .explorer-specimen { font-family: var(--font-body); font-variation-settings: var(--font-variation-body); font-weight: var(--font-weight-regular); }
+      .explorer-specimen-heading {
+        font-family: var(--font-heading);
+        font-variation-settings: var(--font-variation-heading);
+        font-weight: var(--font-weight-heading);
+        letter-spacing: var(--letter-spacing-heading);
+        font-size: var(--font-size-2xl);
+        line-height: var(--line-height-2xl);
+      }
+      .explorer-specimen code { align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+
+      /* Screen frames: a screen renders at its device's logical size and is
+         scaled to the frame's width by script (--explorer-scale). */
+      .explorer-toolbar { align-items: end; }
+      .explorer-stage { min-width: 0; }
+      .explorer-pair {
+        display: grid;
+        /* Ratio of the frames' widths at equal heights: (844 / 390) / (800 / 1280). */
+        grid-template-columns: minmax(0, 3.46fr) minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-6);
+      }
+      .explorer-compare { display: grid; grid-template-columns: repeat(var(--explorer-columns), minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }
+      .explorer-compare[data-device="desktop"] { --explorer-columns: 3; }
+      .explorer-compare[data-device="desktop"][data-count="2"] { --explorer-columns: 2; }
+      .explorer-compare[data-device="phone"] { --explorer-columns: 6; }
+      .explorer-figure { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; }
+      .explorer-frame {
+        position: relative;
+        overflow: hidden;
+        border: var(--border-width) solid var(--color-border-control);
+        border-radius: var(--radius-container);
+        background: var(--color-canvas);
+        box-shadow: var(--shadow-raised);
+      }
+      .explorer-frame[data-device="desktop"] { aspect-ratio: 1280 / 800; }
+      .explorer-frame[data-device="phone"] { aspect-ratio: 390 / 844; border-radius: var(--radius-sheet); }
+      .explorer-iframe {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        border: 0;
+        transform: scale(var(--explorer-scale, 0));
+        transform-origin: 0 0;
+      }
+      [data-device="desktop"] > .explorer-iframe { width: var(--explorer-frame-desktop-width); height: var(--explorer-frame-desktop-height); }
+      [data-device="phone"] > .explorer-iframe { width: var(--explorer-frame-phone-width); height: var(--explorer-frame-phone-height); }
+      .explorer-caption { min-height: var(--size-control-sm); }
+
+      @media (max-width: 48rem) {
+        .explorer-header { position: static; }
+        .explorer-options { grid-template-columns: minmax(0, 1fr); }
+        .explorer-pair { grid-template-columns: minmax(0, 1fr); }
+        .explorer-pair > .explorer-figure:last-child { order: -1; width: 100%; max-width: var(--explorer-frame-phone-width); justify-self: center; }
+        .explorer-compare[data-device="desktop"] { --explorer-columns: 1; }
+        .explorer-compare[data-device="phone"] { --explorer-columns: 2; }
+      }
+    </style>
+    <style id="explorer-generated">
+      /* Generated from palettes/*.css and typefaces/*.css by
+         `uv run --with pytest python tests/test_explorer.py`. Do not edit by hand. */
+      .explorer-palette-teal-paper {
+        --color-canvas: light-dark(#f8f6f0, #13120e);
+        --color-surface: light-dark(#ffffff, #1b1915);
+        --color-surface-subtle: light-dark(#efede6, #23221d);
+        --color-surface-hover: light-dark(#f2f0e9, #252420);
+        --color-surface-active: light-dark(#e5e3db, #2f2e29);
+        --color-surface-selected: light-dark(#daede6, #1d3230);
+        --color-surface-selected-strong: light-dark(#c0ded2, #22433e);
+        --color-overlay: light-dark(#ffffff, #24231f);
+        --color-inverse-surface: light-dark(#2d2b25, #e6e5df);
+        --color-inverse-text: light-dark(#f7f5ef, #201e18);
+        --color-border: light-dark(#dfdcd4, #31302c);
+        --color-border-control: light-dark(#888479, #737165);
+        --color-border-control-hover: light-dark(#6b675c, #918f82);
+        --color-text: light-dark(#211e16, #ebeae2);
+        --color-text-muted: light-dark(#69655a, #9d9a8d);
+        --color-text-disabled: light-dark(#9b9890, #64635e);
+        --color-accent: light-dark(#2b5e63, #6eb3b0);
+        --color-accent-hover: light-dark(#1c5055, #7ec3c0);
+        --color-accent-active: light-dark(#0c4449, #8ed3d0);
+        --color-accent-text: light-dark(#2b5e63, #6eb3b0);
+        --color-accent-subtle: light-dark(#d2ecef, #143735);
+        --color-text-on-accent: light-dark(#ffffff, #100f0c);
+        --color-focus: light-dark(#357c84, #349894);
+        --color-highlight: light-dark(#f9b64f, #eeb65c);
+        --color-highlight-text: light-dark(#211e16, #13120e);
+        --color-flag: light-dark(#b06700, #f09b35);
+        --color-success-text: light-dark(#18793b, #83d494);
+        --color-success-subtle: light-dark(#dff6e2, #172c1c);
+        --color-success-border: light-dark(#93cf9f, #2f623c);
+        --color-warning-text: light-dark(#9b5700, #f3ae58);
+        --color-warning-subtle: light-dark(#ffead9, #33230f);
+        --color-warning-border: light-dark(#efae75, #754b0e);
+        --color-danger-text: light-dark(#c1332f, #ffa098);
+        --color-danger-subtle: light-dark(#ffe9e6, #381e1c);
+        --color-danger-border: light-dark(#ffa196, #863a37);
+        --color-info-text: light-dark(#00709d, #82c7f0);
+        --color-info-subtle: light-dark(#ddf2ff, #112937);
+        --color-info-border: light-dark(#8cc6e9, #2f5b73);
+        --color-success: light-dark(#258243, #6fc082);
+        --color-text-on-success: light-dark(#ffffff, #0c1a0f);
+        --color-warning: light-dark(#ffa752, #f3ae58);
+        --color-text-on-warning: light-dark(#25170b, #1f1306);
+        --color-danger: light-dark(#ce3f39, #e66e68);
+        --color-danger-hover: light-dark(#b92927, #fb817a);
+        --color-text-on-danger: light-dark(#ffffff, #1d0c0b);
+        --color-backdrop: light-dark(#181610, #020200);
+        --color-category-1: light-dark(#c76963, #c6706a);
+        --color-category-2: light-dark(#a46311, #cd8f50);
+        --color-category-3: light-dark(#948418, #9c8d34);
+        --color-category-4: light-dark(#3b8140, #71b173);
+        --color-category-5: light-dark(#00948e, #04a19b);
+        --color-category-6: light-dark(#2678b3, #5fa5de);
+        --color-category-7: light-dark(#8679ca, #8b80ca);
+        --color-category-8: light-dark(#a5598d, #cc83b4);
+      }
+      .explorer-palette-terracotta {
+        --color-canvas: light-dark(#faf2ea, #16100c);
+        --color-surface: light-dark(#fffcf9, #1e1814);
+        --color-surface-subtle: light-dark(#f4ebe1, #27201c);
+        --color-surface-hover: light-dark(#f8eee4, #29221e);
+        --color-surface-active: light-dark(#ece1d5, #332c28);
+        --color-surface-selected: light-dark(#f9e3d5, #3e281c);
+        --color-surface-selected-strong: light-dark(#f0ceb8, #543221);
+        --color-overlay: light-dark(#fffcf9, #28211d);
+        --color-inverse-surface: light-dark(#322a20, #ece2dd);
+        --color-inverse-text: light-dark(#fbf4eb, #251c15);
+        --color-border: light-dark(#e5dacf, #362f2a);
+        --color-border-control: light-dark(#918171, #7e6d61);
+        --color-border-control-hover: light-dark(#736455, #9c8a7e);
+        --color-text: light-dark(#271c0f, #f2e7e0);
+        --color-text-muted: light-dark(#706252, #a79588);
+        --color-text-disabled: light-dark(#a1968b, #69615c);
+        --color-accent: light-dark(#a4512e, #de8e69);
+        --color-accent-hover: light-dark(#94421f, #ef9d78);
+        --color-accent-active: light-dark(#83330d, #ffae89);
+        --color-accent-text: light-dark(#a34720, #de8e69);
+        --color-accent-subtle: light-dark(#fcdfd4, #412a1f);
+        --color-text-on-accent: light-dark(#ffffff, #140e0a);
+        --color-focus: light-dark(#be4f1b, #d26c3b);
+        --color-highlight: light-dark(#f4cd4b, #ebc75e);
+        --color-highlight-text: light-dark(#271c0f, #16100c);
+        --color-flag: light-dark(#be5c00, #f19a4b);
+        --color-success-text: light-dark(#3d7630, #90d192);
+        --color-success-subtle: light-dark(#e3f5df, #1a2c1a);
+        --color-success-border: light-dark(#a1cc98, #38613a);
+        --color-warning-text: light-dark(#915d00, #ebb353);
+        --color-warning-subtle: light-dark(#feebd6, #31240e);
+        --color-warning-border: light-dark(#e8b36f, #714e06);
+        --color-danger-text: light-dark(#c1303b, #ffa09c);
+        --color-danger-subtle: light-dark(#ffe8e7, #381e1d);
+        --color-danger-border: light-dark(#ffa09c, #833c3c);
+        --color-info-text: light-dark(#2f6d9e, #92c4ee);
+        --color-info-subtle: light-dark(#e1f1ff, #152839);
+        --color-info-border: light-dark(#98c3e8, #3a5973);
+        --color-success: light-dark(#467f39, #7dbd7f);
+        --color-text-on-success: light-dark(#ffffff, #0d1a0d);
+        --color-warning: light-dark(#fea91e, #ebb353);
+        --color-text-on-warning: light-dark(#23180a, #1d1406);
+        --color-danger: light-dark(#ce3e46, #e27170);
+        --color-danger-hover: light-dark(#b92835, #f68482);
+        --color-text-on-danger: light-dark(#ffffff, #1d0c0b);
+        --color-backdrop: light-dark(#1c140b, #040100);
+        --color-category-1: light-dark(#bc6d74, #bf7479);
+        --color-category-2: light-dark(#a16337, #cc8e64);
+        --color-category-3: light-dark(#9b8135, #a38943);
+        --color-category-4: light-dark(#557c3e, #85ac6f);
+        --color-category-5: light-dark(#229382, #3c9f8e);
+        --color-category-6: light-dark(#2779a2, #5fa8d1);
+        --color-category-7: light-dark(#7a7ec1, #8186c5);
+        --color-category-8: light-dark(#975f92, #c089bb);
+      }
+      .explorer-palette-moss {
+        --color-canvas: light-dark(#f5f5ed, #12120d);
+        --color-surface: light-dark(#fefefb, #1a1a15);
+        --color-surface-subtle: light-dark(#eeede4, #22221d);
+        --color-surface-hover: light-dark(#f1f1e8, #24241f);
+        --color-surface-active: light-dark(#e4e4d9, #2e2e29);
+        --color-surface-selected: light-dark(#e5ecd2, #2b311d);
+        --color-surface-selected-strong: light-dark(#d2dbb2, #374022);
+        --color-overlay: light-dark(#fefefb, #23231e);
+        --color-inverse-surface: light-dark(#2c2c23, #e5e5de);
+        --color-inverse-text: light-dark(#f6f6ee, #1e1f17);
+        --color-border: light-dark(#ddddd3, #30312b);
+        --color-border-control: light-dark(#858576, #717163);
+        --color-border-control-hover: light-dark(#686859, #8f8f80);
+        --color-text: light-dark(#1f1f14, #eaeae1);
+        --color-text-muted: light-dark(#676658, #9a9b8c);
+        --color-text-disabled: light-dark(#99998f, #63645d);
+        --color-accent: light-dark(#50672f, #9cb66f);
+        --color-accent-hover: light-dark(#425821, #acc67e);
+        --color-accent-active: light-dark(#354a12, #bcd68e);
+        --color-accent-text: light-dark(#50672f, #9cb66f);
+        --color-accent-subtle: light-dark(#dfebd3, #2c341d);
+        --color-text-on-accent: light-dark(#ffffff, #10100b);
+        --color-focus: light-dark(#5e7c30, #759533);
+        --color-highlight: light-dark(#f4c947, #eec55e);
+        --color-highlight-text: light-dark(#1f1f14, #12120d);
+        --color-flag: light-dark(#ab6a00, #e9a03e);
+        --color-success-text: light-dark(#00794e, #7ad4a5);
+        --color-success-subtle: light-dark(#dbf6e7, #132c20);
+        --color-success-border: light-dark(#8dcfab, #286246);
+        --color-warning-text: light-dark(#955b00, #f1af57);
+        --color-warning-subtle: light-dark(#ffebd6, #33230f);
+        --color-warning-border: light-dark(#ebb171, #744c0c);
+        --color-danger-text: light-dark(#bc3930, #ffa097);
+        --color-danger-subtle: light-dark(#ffe9e5, #381e1c);
+        --color-danger-border: light-dark(#ffa194, #833d38);
+        --color-info-text: light-dark(#0b7196, #88c7e9);
+        --color-info-subtle: light-dark(#dbf3ff, #0f2a37);
+        --color-info-border: light-dark(#8fc7e2, #335b6f);
+        --color-success: light-dark(#098356, #66c093);
+        --color-text-on-success: light-dark(#ffffff, #091a11);
+        --color-warning: light-dark(#ffa838, #f1af57);
+        --color-text-on-warning: light-dark(#24180b, #1e1406);
+        --color-danger: light-dark(#c9453b, #e2726a);
+        --color-danger-hover: light-dark(#b43029, #f7857c);
+        --color-text-on-danger: light-dark(#ffffff, #1d0c0a);
+        --color-backdrop: light-dark(#17160f, #020200);
+        --color-category-1: light-dark(#a25d4b, #d38d7b);
+        --color-category-2: light-dark(#a67c3e, #ac844a);
+        --color-category-3: light-dark(#72732a, #a5a763);
+        --color-category-4: light-dark(#4d9167, #5d9c74);
+        --color-category-5: light-dark(#007b80, #53b3b8);
+        --color-category-6: light-dark(#5c86bc, #668fc2);
+        --color-category-7: light-dark(#7b65a1, #aa95d2);
+        --color-category-8: light-dark(#b36f90, #b67594);
+      }
+      .explorer-palette-plum {
+        --color-canvas: light-dark(#f9f3f0, #151013);
+        --color-surface: light-dark(#fffdfc, #1d171b);
+        --color-surface-subtle: light-dark(#f2ebe7, #261f23);
+        --color-surface-hover: light-dark(#f6eeea, #282226);
+        --color-surface-active: light-dark(#e9e1dc, #322c30);
+        --color-surface-selected: light-dark(#f2e2f0, #392738);
+        --color-surface-selected-strong: light-dark(#e6cde3, #4c314b);
+        --color-overlay: light-dark(#fffdfc, #272125);
+        --color-inverse-surface: light-dark(#302a26, #eae2e7);
+        --color-inverse-text: light-dark(#faf4f0, #241b21);
+        --color-border: light-dark(#e3dad6, #352e32);
+        --color-border-control: light-dark(#8e817b, #7c6c76);
+        --color-border-control-hover: light-dark(#70645e, #9a8994);
+        --color-text: light-dark(#241c17, #f1e6ec);
+        --color-text-muted: light-dark(#6d615b, #a5939e);
+        --color-text-disabled: light-dark(#9f9692, #686165);
+        --color-accent: light-dark(#73396f, #cb95ce);
+        --color-accent-hover: light-dark(#642b61, #dca4de);
+        --color-accent-active: light-dark(#561d52, #ecb4ef);
+        --color-accent-text: light-dark(#73396f, #cb95ce);
+        --color-accent-subtle: light-dark(#f4def2, #3b293c);
+        --color-text-on-accent: light-dark(#ffffff, #130d11);
+        --color-focus: light-dark(#a4539e, #b470b8);
+        --color-highlight: light-dark(#f8c153, #eec066);
+        --color-highlight-text: light-dark(#241c17, #151013);
+        --color-flag: light-dark(#b36300, #ed9d44);
+        --color-success-text: light-dark(#25783f, #89d298);
+        --color-success-subtle: light-dark(#dff6e2, #172c1c);
+        --color-success-border: light-dark(#97cda1, #33613e);
+        --color-warning-text: light-dark(#985900, #edb161);
+        --color-warning-subtle: light-dark(#ffead8, #33230f);
+        --color-warning-border: light-dark(#edaf74, #724d17);
+        --color-danger-text: light-dark(#bc373e, #ff9f9f);
+        --color-danger-subtle: light-dark(#ffe8e7, #381e1e);
+        --color-danger-border: light-dark(#ffa09c, #833c3e);
+        --color-info-text: light-dark(#376b9f, #97c2f0);
+        --color-info-subtle: light-dark(#e2f0ff, #172839);
+        --color-info-border: light-dark(#9cc2ea, #3d5873);
+        --color-success: light-dark(#2f8147, #76be86);
+        --color-text-on-success: light-dark(#ffffff, #0c1a0f);
+        --color-warning: light-dark(#ffa74b, #edb161);
+        --color-text-on-warning: light-dark(#24180b, #1e1406);
+        --color-danger: light-dark(#c94349, #e17174);
+        --color-danger-hover: light-dark(#b42e38, #f68486);
+        --color-text-on-danger: light-dark(#ffffff, #1d0c0c);
+        --color-backdrop: light-dark(#1b1511, #040102);
+        --color-category-1: light-dark(#c56778, #c56e7d);
+        --color-category-2: light-dark(#ac5d2c, #d5895e);
+        --color-category-3: light-dark(#a57e16, #ab8632);
+        --color-category-4: light-dark(#587d29, #88ac61);
+        --color-category-5: light-dark(#00957c, #29a288);
+        --color-category-6: light-dark(#007ba3, #49abd6);
+        --color-category-7: light-dark(#717ecd, #7986cf);
+        --color-category-8: light-dark(#995b9d, #c186c4);
+      }
+      .explorer-palette-harbour {
+        --color-canvas: light-dark(#f9f5ec, #17130f);
+        --color-surface: light-dark(#fffefb, #1f1b16);
+        --color-surface-subtle: light-dark(#f2ece1, #25211c);
+        --color-surface-hover: light-dark(#f5f0e5, #28231e);
+        --color-surface-active: light-dark(#e8e2d6, #312d28);
+        --color-surface-selected: light-dark(#e0e8f9, #242d45);
+        --color-surface-selected-strong: light-dark(#c9d6f1, #2e3a5d);
+        --color-overlay: light-dark(#fffefb, #26221d);
+        --color-inverse-surface: light-dark(#302b20, #e9e3dd);
+        --color-inverse-text: light-dark(#f9f5ec, #231d16);
+        --color-border: light-dark(#e2dccf, #342f2a);
+        --color-border-control: light-dark(#8c8371, #7a6e61);
+        --color-border-control-hover: light-dark(#6f6655, #988b7e);
+        --color-text: light-dark(#241d0f, #efe8e0);
+        --color-text-muted: light-dark(#6c6352, #a39789);
+        --color-text-disabled: light-dark(#9e988b, #67625d);
+        --color-accent: light-dark(#3c54a3, #90a7f1);
+        --color-accent-hover: light-dark(#2f4693, #a0b7ff);
+        --color-accent-active: light-dark(#233783, #b6c9ff);
+        --color-accent-text: light-dark(#3c54a3, #90a7f1);
+        --color-accent-subtle: light-dark(#dce6ff, #282f45);
+        --color-text-on-accent: light-dark(#ffffff, #130f0a);
+        --color-focus: light-dark(#4a6ad7, #6984e1);
+        --color-highlight: light-dark(#fac547, #f2c35e);
+        --color-highlight-text: light-dark(#241d0f, #15110c);
+        --color-flag: light-dark(#b26500, #eb9e41);
+        --color-success-text: light-dark(#25783f, #89d298);
+        --color-success-subtle: light-dark(#dff6e2, #172c1c);
+        --color-success-border: light-dark(#97cda1, #33613e);
+        --color-warning-text: light-dark(#975a00, #f1af57);
+        --color-warning-subtle: light-dark(#ffebd7, #33230f);
+        --color-warning-border: light-dark(#ecb073, #744c0c);
+        --color-danger-text: light-dark(#c13234, #ffa09a);
+        --color-danger-subtle: light-dark(#ffe9e6, #381e1d);
+        --color-danger-border: light-dark(#ffa098, #833d3a);
+        --color-info-text: light-dark(#19728e, #81cae1);
+        --color-info-subtle: light-dark(#d9f4ff, #0b2b34);
+        --color-info-border: light-dark(#92c7dd, #2e5d6b);
+        --color-success: light-dark(#2f8147, #76be86);
+        --color-text-on-success: light-dark(#ffffff, #0c1a0f);
+        --color-warning: light-dark(#ffa842, #f1af57);
+        --color-text-on-warning: light-dark(#24180b, #1e1406);
+        --color-danger: light-dark(#cd3f3e, #e2726d);
+        --color-danger-hover: light-dark(#b8292d, #f7857f);
+        --color-text-on-danger: light-dark(#ffffff, #1d0c0b);
+        --color-backdrop: light-dark(#1a150c, #030100);
+        --color-category-1: light-dark(#af5a48, #da8472);
+        --color-category-2: light-dark(#af7928, #b48137);
+        --color-category-3: light-dark(#78750a, #a5a34c);
+        --color-category-4: light-dark(#40935e, #529f6c);
+        --color-category-5: light-dark(#007f82, #2bb3b7);
+        --color-category-6: light-dark(#4f87c7, #598fcd);
+        --color-category-7: light-dark(#7e65b0, #a78fda);
+        --color-category-8: light-dark(#bb6a95, #bd6f98);
+      }
+      .explorer-palette-coral {
+        --color-canvas: light-dark(#fcf3f1, #17100f);
+        --color-surface: light-dark(#fffefd, #1f1717);
+        --color-surface-subtle: light-dark(#f6eae8, #271f1f);
+        --color-surface-hover: light-dark(#f9edeb, #2a2221);
+        --color-surface-active: light-dark(#eddfdd, #342c2b);
+        --color-surface-selected: light-dark(#fbe1db, #422521);
+        --color-surface-selected-strong: light-dark(#f4cbc1, #582e29);
+        --color-overlay: light-dark(#fffefd, #282120);
+        --color-inverse-surface: light-dark(#332826, #ede2e0);
+        --color-inverse-text: light-dark(#fcf3f1, #261b1a);
+        --color-border: light-dark(#e6d9d6, #362e2d);
+        --color-border-control: light-dark(#937f7c, #806c69);
+        --color-border-control-hover: light-dark(#75625f, #9e8986);
+        --color-text: light-dark(#281a18, #f3e6e5);
+        --color-text-muted: light-dark(#725f5c, #a99390);
+        --color-text-disabled: light-dark(#a29592, #6a6160);
+        --color-accent: light-dark(#c44132, #eb8373);
+        --color-accent-hover: light-dark(#b33022, #fc9382);
+        --color-accent-active: light-dark(#a21c10, #ffab9d);
+        --color-accent-text: light-dark(#bd281a, #eb8373);
+        --color-accent-subtle: light-dark(#fdded9, #422924);
+        --color-text-on-accent: light-dark(#ffffff, #140d0d);
+        --color-focus: light-dark(#de2011, #e35d4c);
+        --color-highlight: light-dark(#f3d350, #eccb61);
+        --color-highlight-text: light-dark(#281a18, #17100f);
+        --color-flag: light-dark(#a76900, #e5a23a);
+        --color-success-text: light-dark(#127946, #81d39f);
+        --color-success-subtle: light-dark(#ddf6e4, #152c1e);
+        --color-success-border: light-dark(#92cea6, #2e6242);
+        --color-warning-text: light-dark(#935c00, #edb154);
+        --color-warning-subtle: light-dark(#feebd6, #32240e);
+        --color-warning-border: light-dark(#e9b270, #724d08);
+        --color-danger-text: light-dark(#c4294a, #ff9eaa);
+        --color-danger-subtle: light-dark(#ffe8e9, #371e21);
+        --color-danger-border: light-dark(#ff9ea6, #853946);
+        --color-info-text: light-dark(#256e9b, #8ec5ec);
+        --color-info-subtle: light-dark(#dff1ff, #132938);
+        --color-info-border: light-dark(#95c4e7, #375a71);
+        --color-success: light-dark(#21824f, #6ebf8c);
+        --color-text-on-success: light-dark(#ffffff, #0a1a10);
+        --color-warning: light-dark(#ffa82a, #edb154);
+        --color-text-on-warning: light-dark(#24180a, #1e1406);
+        --color-danger: light-dark(#d13754, #e56c7f);
+        --color-danger-hover: light-dark(#bc1e43, #fa7f91);
+        --color-text-on-danger: light-dark(#ffffff, #1d0c0e);
+        --color-backdrop: light-dark(#1d1312, #040101);
+        --color-category-1: light-dark(#d46050, #d36757);
+        --color-category-2: light-dark(#a16600, #d58d25);
+        --color-category-3: light-dark(#8f8600, #999000);
+        --color-category-4: light-dark(#00843b, #54b66e);
+        --color-category-5: light-dark(#009393, #00a0a1);
+        --color-category-6: light-dark(#1075c5, #53a3f2);
+        --color-category-7: light-dark(#9072d8, #9379d7);
+        --color-category-8: light-dark(#b34e8c, #db78b2);
+      }
+      .explorer-typeface-figtree {
+        --font-heading: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-weight-regular: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+        --font-weight-heading: 700;
+        --letter-spacing-heading: -0.015em;
+        --letter-spacing-caps: 0.06em;
+        --font-variation-heading: normal;
+        --font-variation-body: normal;
+        --font-variation-mono: normal;
+      }
+      .explorer-typeface-fraunces {
+        --font-heading: "Fraunces", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+        --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "Source Code Pro", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-weight-regular: 400;
+        --font-weight-medium: 550;
+        --font-weight-semibold: 650;
+        --font-weight-heading: 600;
+        --letter-spacing-heading: -0.01em;
+        --letter-spacing-caps: 0.07em;
+        --font-variation-heading: "SOFT" 100, "WONK" 0;
+        --font-variation-body: normal;
+        --font-variation-mono: normal;
+      }
+      .explorer-typeface-recursive {
+        --font-heading: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-body: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "Recursive", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-weight-regular: 400;
+        --font-weight-medium: 520;
+        --font-weight-semibold: 620;
+        --font-weight-heading: 700;
+        --letter-spacing-heading: -0.005em;
+        --letter-spacing-caps: 0.06em;
+        --font-variation-heading: "MONO" 0, "CASL" 1;
+        --font-variation-body: "MONO" 0, "CASL" 0;
+        --font-variation-mono: "MONO" 1, "CASL" 0;
+      }
+      .explorer-typeface-atkinson {
+        --font-heading: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-weight-regular: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 650;
+        --font-weight-heading: 700;
+        --letter-spacing-heading: -0.01em;
+        --letter-spacing-caps: 0.05em;
+        --font-variation-heading: normal;
+        --font-variation-body: normal;
+        --font-variation-mono: normal;
+      }
+      .explorer-typeface-bricolage {
+        --font-heading: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-weight-regular: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+        --font-weight-heading: 650;
+        --letter-spacing-heading: -0.02em;
+        --letter-spacing-caps: 0.06em;
+        --font-variation-heading: normal;
+        --font-variation-body: normal;
+        --font-variation-mono: normal;
+      }
+      .explorer-typeface-nunito {
+        --font-heading: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-weight-regular: 400;
+        --font-weight-medium: 600;
+        --font-weight-semibold: 700;
+        --font-weight-heading: 750;
+        --letter-spacing-heading: -0.005em;
+        --letter-spacing-caps: 0.06em;
+        --font-variation-heading: normal;
+        --font-variation-body: normal;
+        --font-variation-mono: normal;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Lucide icons (https://lucide.dev), ISC licence: Copyright (c) Lucide Contributors. -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+      <symbol id="lucide-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+      <symbol id="lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
+      <symbol id="lucide-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="lucide-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="lucide-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+      <symbol id="lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="lucide-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol>
+      <symbol id="lucide-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+      <symbol id="lucide-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+    </svg>
+
+    <a class="gambol-skip-link" href="#main">Skip to content</a>
+    <header class="explorer-header">
+      <h1 class="gambol-brand">
+        <span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span>Gambol explorer
+      </h1>
+      <div data-gambol-switcher></div>
+      <a class="gambol-btn gambol-btn-quiet gambol-push" href="preview.html" data-gambol-carry-hash>
+        <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-book-open" /></svg>Component preview
+      </a>
+    </header>
+
+    <main class="explorer-main" id="main" tabindex="-1">
+      <section class="explorer-section" aria-labelledby="palettes-title">
+        <div class="explorer-section-intro">
+          <h2 id="palettes-title">Palettes</h2>
+          <p class="gambol-muted">Each card shows its palette's light and dark colours: canvas, surface, text, accent, soft accent, highlight, flag, then success, warning, danger and info. Choose one to apply it everywhere on this page.</p>
+        </div>
+        <div class="explorer-options" role="radiogroup" aria-labelledby="palettes-title" id="explorer-palettes"></div>
+      </section>
+
+      <section class="explorer-section" aria-labelledby="typefaces-title">
+        <div class="explorer-section-intro">
+          <h2 id="typefaces-title">Typefaces</h2>
+          <p class="gambol-muted">A heading, body text, interface labels and code in each typeface, at the sizes the apps use.</p>
+        </div>
+        <div class="explorer-options" role="radiogroup" aria-labelledby="typefaces-title" id="explorer-typefaces"></div>
+      </section>
+
+      <section class="explorer-section" aria-labelledby="screens-title">
+        <div class="explorer-section-intro">
+          <h2 id="screens-title">Screens</h2>
+          <p class="gambol-muted">Screens from JiveDrive and prana-bindu, each the same page at desktop and phone size. Compare shows one screen in every palette, every typeface, or light and dark at once.</p>
+        </div>
+        <div class="gambol-cluster gambol-gap-lg explorer-toolbar">
+          <div class="gambol-field">
+            <label class="gambol-hint" for="explorer-screen">Screen</label>
+            <div class="gambol-row gambol-gap-sm">
+              <button class="gambol-btn gambol-btn-icon" type="button" id="explorer-previous" aria-label="Previous screen">
+                <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-left" /></svg>
+              </button>
+              <select class="gambol-input" id="explorer-screen"></select>
+              <button class="gambol-btn gambol-btn-icon" type="button" id="explorer-next" aria-label="Next screen">
+                <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-right" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="gambol-field">
+            <span class="gambol-hint" id="explorer-view-label">View</span>
+            <div class="gambol-segmented" role="group" aria-labelledby="explorer-view-label" id="explorer-view">
+              <button type="button" data-value="pair" aria-pressed="true">Desktop and phone</button>
+              <button type="button" data-value="compare" aria-pressed="false">Compare</button>
+            </div>
+          </div>
+          <div class="gambol-field" data-explorer-compare-only hidden>
+            <label class="gambol-hint" for="explorer-compare">Compare</label>
+            <select class="gambol-input" id="explorer-compare">
+              <option value="palette">Palettes</option>
+              <option value="typeface">Typefaces</option>
+              <option value="theme">Light and dark</option>
+            </select>
+          </div>
+          <div class="gambol-field" data-explorer-compare-only hidden>
+            <span class="gambol-hint" id="explorer-device-label">Size</span>
+            <div class="gambol-segmented" role="group" aria-labelledby="explorer-device-label" id="explorer-device">
+              <button type="button" data-value="desktop" aria-pressed="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-monitor" /></svg>Desktop</button>
+              <button type="button" data-value="phone" aria-pressed="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-smartphone" /></svg>Phone</button>
+            </div>
+          </div>
+          <a class="gambol-btn gambol-push" id="explorer-open" href="screens/jivedrive-files.html" target="_blank" data-gambol-carry-hash>
+            <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-external-link" /></svg>Open screen
+          </a>
+        </div>
+        <div class="explorer-stage" id="explorer-stage"></div>
+      </section>
+    </main>
+
+    <!-- The screens, in gallery order. tests/test_explorer.py checks this
+         list against the files in screens/. -->
+    <script type="application/json" id="explorer-screens">
+      [
+        {
+          "app": "JiveDrive",
+          "screens": [
+            { "id": "jivedrive-files", "name": "Files" },
+            { "id": "jivedrive-search", "name": "Search" },
+            { "id": "jivedrive-dialogs", "name": "Dialogs" },
+            { "id": "jivedrive-share", "name": "Share link" },
+            { "id": "jivedrive-delete", "name": "Delete" },
+            { "id": "jivedrive-settings", "name": "Settings" },
+            { "id": "jivedrive-admin", "name": "Admin" },
+            { "id": "jivedrive-sign-in", "name": "Sign in" },
+            { "id": "jivedrive-consent", "name": "Consent" }
+          ]
+        },
+        {
+          "app": "prana-bindu",
+          "screens": [
+            { "id": "prana-projects", "name": "Projects" },
+            { "id": "prana-forecast", "name": "Forecast" },
+            { "id": "prana-quick-entry", "name": "Quick entry" },
+            { "id": "prana-quick-open", "name": "Quick open" },
+            { "id": "prana-shortcuts", "name": "Keyboard shortcuts" },
+            { "id": "prana-review", "name": "Review" },
+            { "id": "prana-multi-select", "name": "Multiple selection" },
+            { "id": "prana-settings", "name": "Settings" },
+            { "id": "prana-perspective-editor", "name": "Perspective editor" },
+            { "id": "prana-sign-in", "name": "Sign in" }
+          ]
+        }
+      ]
+    </script>
+
+    <template id="explorer-palette-template">
+      <div class="gambol-card explorer-option">
+        <div class="gambol-card-body gambol-stack gambol-gap-sm">
+          <div class="explorer-option-head">
+            <label class="gambol-check explorer-option-label">
+              <input class="gambol-radio" type="radio" name="explorer-palette" />
+              <span><span class="explorer-option-name"></span><span class="gambol-hint"></span></span>
+            </label>
+            <span class="gambol-row gambol-gap-sm" aria-hidden="true">
+              <span class="gambol-badge gambol-badge-accent">Shared</span>
+              <span class="gambol-btn gambol-btn-primary gambol-btn-sm">Save</span>
+            </span>
+          </div>
+          <div class="explorer-scheme">
+            <span class="gambol-hint">Light</span>
+            <span class="explorer-swatches" data-scheme="light" role="img" aria-label="Light theme colours"></span>
+          </div>
+          <div class="explorer-scheme">
+            <span class="gambol-hint">Dark</span>
+            <span class="explorer-swatches" data-scheme="dark" role="img" aria-label="Dark theme colours"></span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="explorer-swatch-template"><span class="explorer-swatch"></span></template>
+
+    <template id="explorer-typeface-template">
+      <div class="gambol-card explorer-option explorer-specimen">
+        <div class="gambol-card-body gambol-stack gambol-gap-sm">
+          <label class="gambol-check explorer-option-label">
+            <input class="gambol-radio" type="radio" name="explorer-typeface" />
+            <span><span class="explorer-option-name"></span><span class="gambol-hint"></span></span>
+          </label>
+          <p class="explorer-specimen-heading">Kitchen renovation</p>
+          <p>Order the Caesarstone benchtop by Friday 18 December, then book Hamid for the plumbing in the week of 11 January.</p>
+          <div class="gambol-cluster" aria-hidden="true">
+            <span class="gambol-btn gambol-btn-sm">Share</span>
+            <span class="gambol-badge gambol-badge-warning">Due tomorrow</span>
+            <span class="gambol-section-label">Projects</span>
+            <span class="gambol-hint gambol-num">24.6 MB · 14 Dec 2026</span>
+          </div>
+          <code>rclone sync ~/Photos jivedrive:photos/2026</code>
+        </div>
+      </div>
+    </template>
+
+    <template id="explorer-figure-template">
+      <figure class="explorer-figure">
+        <div class="explorer-frame"><iframe class="explorer-iframe"></iframe></div>
+        <figcaption class="gambol-row explorer-caption">
+          <span class="gambol-hint gambol-truncate"></span>
+          <button class="gambol-btn gambol-btn-sm gambol-push" type="button" hidden></button>
+        </figcaption>
+      </figure>
+    </template>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const switcher = window.gambolSwitcher;
+        const { options } = switcher;
+        const root = document.documentElement;
+        const groups = JSON.parse(document.getElementById("explorer-screens").textContent);
+        const screens = groups.flatMap((group) => group.screens.map((screen) => ({ ...screen, app: group.app })));
+        const byId = new Map(screens.map((screen) => [screen.id, screen]));
+        const SWATCHES = [
+          ["canvas", "Canvas"],
+          ["surface", "Surface"],
+          ["text", "Text"],
+          ["accent", "Accent"],
+          ["accent-subtle", "Soft accent"],
+          ["highlight", "Highlight"],
+          ["flag", "Flag"],
+          ["success", "Success"],
+          ["warning", "Warning"],
+          ["danger", "Danger"],
+          ["info-text", "Info"],
+        ];
+        const COMPARE = {
+          palette: { label: "palette", variants: options.palette },
+          typeface: { label: "typeface", variants: options.typeface },
+          theme: { label: "theme", variants: options.theme.filter((theme) => theme.id !== "system") },
+        };
+        const DEVICES = {
+          desktop: { name: "Desktop", key: "desktop" },
+          phone: { name: "Phone", key: "phone" },
+        };
+        const stage = document.getElementById("explorer-stage");
+        const screenSelect = document.getElementById("explorer-screen");
+        const compareSelect = document.getElementById("explorer-compare");
+        const openLink = document.getElementById("explorer-open");
+
+        // Logical device sizes come from the CSS, the single place they live.
+        const style = getComputedStyle(root);
+        for (const device of Object.values(DEVICES)) {
+          device.width = parseFloat(style.getPropertyValue(`--explorer-frame-${device.key}-width`));
+          device.height = parseFloat(style.getPropertyValue(`--explorer-frame-${device.key}-height`));
+        }
+
+        function clone(id) {
+          return document.getElementById(id).content.firstElementChild.cloneNode(true);
+        }
+
+        // Overview cards ------------------------------------------------------
+
+        function buildCards(kind, containerId, templateId, decorate) {
+          const container = document.getElementById(containerId);
+          for (const option of options[kind]) {
+            const card = clone(templateId);
+            card.classList.add(`explorer-${kind}-${option.id}`);
+            const input = card.querySelector("input");
+            input.value = option.id;
+            input.addEventListener("change", () => switcher.set({ [kind]: option.id }));
+            card.querySelector(".explorer-option-name").textContent = option.name;
+            card.querySelector(".gambol-hint").textContent = option.description;
+            decorate?.(card);
+            container.append(card);
+          }
+        }
+
+        buildCards("palette", "explorer-palettes", "explorer-palette-template", (card) => {
+          for (const strip of card.querySelectorAll(".explorer-swatches")) {
+            for (const [token, name] of SWATCHES) {
+              const swatch = clone("explorer-swatch-template");
+              swatch.style.setProperty("--explorer-swatch", `var(--color-${token})`);
+              swatch.title = name;
+              strip.append(swatch);
+            }
+            strip.setAttribute("aria-label", `${strip.dataset.scheme === "light" ? "Light" : "Dark"} theme: ${SWATCHES.map(([, name]) => name.toLowerCase()).join(", ")}`);
+          }
+        });
+        buildCards("typeface", "explorer-typefaces", "explorer-typeface-template");
+
+        // Screen gallery ------------------------------------------------------
+
+        for (const group of groups) {
+          const optgroup = document.createElement("optgroup");
+          optgroup.label = group.app;
+          for (const screen of group.screens) optgroup.append(new Option(screen.name, screen.id));
+          screenSelect.append(optgroup);
+        }
+
+        function view() {
+          const params = new URLSearchParams(location.hash.slice(1));
+          const pick = (key, allowed, fallback) => (allowed.includes(params.get(key)) ? params.get(key) : fallback);
+          return {
+            screen: pick("screen", [...byId.keys()], screens[0].id),
+            mode: pick("view", ["pair", "compare"], "pair"),
+            compare: pick("compare", Object.keys(COMPARE), "palette"),
+            device: pick("device", Object.keys(DEVICES), "desktop"),
+          };
+        }
+
+        // Each frame keeps the screen at its logical size, scaled to fit.
+        const resizer = new ResizeObserver((entries) => {
+          for (const { target } of entries) {
+            const device = DEVICES[target.dataset.device];
+            target.style.setProperty("--explorer-scale", String(target.clientWidth / device.width));
+          }
+        });
+
+        let frames = [];
+        let built = "";
+
+        function frameUrl(screen, overrides) {
+          return `screens/${screen}.html${switcher.hashFor({ ...switcher.read(), ...overrides })}`;
+        }
+
+        function build(current) {
+          resizer.disconnect();
+          const screen = byId.get(current.screen);
+          let specs;
+          if (current.mode === "pair") {
+            specs = ["desktop", "phone"].map((device) => ({
+              device,
+              overrides: {},
+              caption: `${DEVICES[device].name}, ${DEVICES[device].width} × ${DEVICES[device].height}`,
+            }));
+          } else {
+            const { variants } = COMPARE[current.compare];
+            specs = variants.map((variant) => ({
+              device: current.device,
+              overrides: { [current.compare]: variant.id },
+              caption: variant.name,
+              choice: { key: current.compare, variant },
+            }));
+          }
+          const container = document.createElement("div");
+          container.className = current.mode === "pair" ? "explorer-pair" : "explorer-compare";
+          container.dataset.device = current.device;
+          container.dataset.count = String(specs.length);
+          frames = specs.map((spec) => {
+            const figure = clone("explorer-figure-template");
+            const frame = figure.querySelector(".explorer-frame");
+            const iframe = figure.querySelector("iframe");
+            const button = figure.querySelector("button");
+            frame.dataset.device = spec.device;
+            iframe.title = `${screen.app} ${screen.name.toLowerCase()} screen, ${spec.device === "phone" ? "phone" : "desktop"} size${spec.choice ? `, ${spec.caption}` : ""}`;
+            const url = frameUrl(screen.id, spec.overrides);
+            iframe.src = url;
+            figure.querySelector(".gambol-truncate").textContent = spec.caption;
+            if (spec.choice) {
+              button.hidden = false;
+              button.addEventListener("click", () => switcher.set({ [spec.choice.key]: spec.choice.variant.id }));
+            }
+            container.append(figure);
+            resizer.observe(frame);
+            return { iframe, button, url, spec };
+          });
+          stage.replaceChildren(container);
+        }
+
+        function render() {
+          const current = view();
+          const state = switcher.read();
+          const key = JSON.stringify(current);
+          if (key !== built) {
+            build(current);
+            built = key;
+          }
+
+          // Restyle the frames by changing only their hash: no reload.
+          const screen = byId.get(current.screen);
+          for (const frame of frames) {
+            const url = frameUrl(screen.id, frame.spec.overrides);
+            if (url !== frame.url) {
+              frame.url = url;
+              frame.iframe.contentWindow.location.replace(new URL(url, location.href).href);
+            }
+            const choice = frame.spec.choice;
+            if (choice) {
+              const chosen = state[choice.key] === choice.variant.id;
+              frame.button.setAttribute("aria-pressed", String(chosen));
+              frame.button.textContent = chosen ? "In use" : "Use";
+              frame.button.setAttribute("aria-label", `${frame.button.textContent} ${choice.variant.name}`);
+            }
+          }
+
+          screenSelect.value = current.screen;
+          compareSelect.value = current.compare;
+          for (const [id, value] of [["explorer-view", current.mode], ["explorer-device", current.device]]) {
+            for (const button of document.getElementById(id).querySelectorAll("button")) {
+              button.setAttribute("aria-pressed", String(button.dataset.value === value));
+            }
+          }
+          for (const field of document.querySelectorAll("[data-explorer-compare-only]")) {
+            field.hidden = current.mode !== "compare";
+          }
+          openLink.setAttribute("href", `screens/${current.screen}.html${switcher.hashFor(state)}`);
+          for (const input of document.querySelectorAll('input[name^="explorer-"]')) {
+            input.checked = state[input.name.slice("explorer-".length)] === input.value;
+          }
+        }
+
+        function step(offset) {
+          const index = screens.findIndex((screen) => screen.id === view().screen);
+          switcher.set({ screen: screens[(index + offset + screens.length) % screens.length].id });
+        }
+
+        screenSelect.addEventListener("change", () => switcher.set({ screen: screenSelect.value }));
+        compareSelect.addEventListener("change", () => switcher.set({ compare: compareSelect.value }));
+        document.getElementById("explorer-previous").addEventListener("click", () => step(-1));
+        document.getElementById("explorer-next").addEventListener("click", () => step(1));
+        for (const [id, key] of [["explorer-view", "view"], ["explorer-device", "device"]]) {
+          for (const button of document.getElementById(id).querySelectorAll("button")) {
+            button.addEventListener("click", () => switcher.set({ [key]: button.dataset.value }));
+          }
+        }
+
+        addEventListener("gambol:change", render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

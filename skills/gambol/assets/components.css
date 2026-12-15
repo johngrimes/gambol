@@ -412,6 +412,38 @@
     margin-inline-start: auto;
   }
 
+  .gambol-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+
+    & > [role="search"],
+    & > .gambol-toolbar-grow {
+      flex: 1 1 var(--size-menu);
+      min-width: 0;
+    }
+  }
+
+  /*
+   * A live region rendered empty, ready for a message, must not add a gap
+   * in the container around it. display: contents keeps it in the
+   * accessibility tree, where display: none would not.
+   */
+  :is(
+      .gambol-stack,
+      .gambol-card-body,
+      .gambol-auth-panel,
+      .gambol-dialog-body,
+      .gambol-page,
+      .gambol-panel,
+      .gambol-field
+    )
+    > :is([role="alert"], [role="status"], [aria-live]):empty {
+    display: contents;
+  }
+
   .gambol-muted {
     color: var(--color-text-muted);
   }
@@ -772,7 +804,10 @@
     position: fixed;
     z-index: var(--z-bar);
     inset-inline-end: calc(var(--space-4) + var(--safe-right));
-    inset-block-end: calc(var(--space-4) + var(--safe-bottom));
+    inset-block-end: calc(
+      var(--gambol-bottom-chrome, var(--safe-bottom)) +
+        var(--gambol-footerbar-space, 0px) + var(--space-4)
+    );
     display: inline-grid;
     place-items: center;
     width: var(--size-fab);
@@ -802,11 +837,24 @@
     }
   }
 
+  /*
+   * Fixed things at the bottom of the screen stack up: the tab bar, then a
+   * footer bar, then the FAB, then toasts. Each sets a custom property on
+   * :root when present, and the ones above read them. A project can set
+   * these properties itself for its own fixed bars.
+   */
+  :root:has(.gambol-fab:not([hidden])) {
+    --gambol-fab-space: calc(var(--size-fab) + var(--space-4));
+  }
+
   @media (max-width: 48rem) {
-    :root:has(.gambol-tabbar:not([hidden])) .gambol-fab {
-      inset-block-end: calc(
-        var(--size-bottombar) + var(--space-4) + var(--safe-bottom)
-      );
+    :root:has(.gambol-tabbar:not([hidden])) {
+      --gambol-bottom-chrome: calc(var(--size-bottombar) + var(--safe-bottom));
+      --gambol-footerbar-safe: 0px;
+    }
+
+    :root:has(.gambol-footerbar:not([hidden])) {
+      --gambol-footerbar-space: calc(var(--size-control) + var(--space-4));
     }
   }
 
@@ -1139,12 +1187,13 @@
   .gambol-field-row {
     display: grid;
     grid-template-columns: var(--size-term) minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     gap: var(--space-3);
     min-height: var(--size-control);
   }
 
   .gambol-field-row-label {
+    padding-block: calc((var(--size-control) - var(--line-height-sm)) / 2);
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-sm);
@@ -1152,7 +1201,34 @@
 
   .gambol-field-row-value {
     min-width: 0;
+    padding-block: calc((var(--size-control) - var(--line-height-md)) / 2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .gambol-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-4);
+
+    & > .gambol-field {
+      flex: 1 1 var(--size-menu);
+    }
+
+    & > .gambol-btn {
+      flex: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .gambol-form-row {
+      flex-direction: column;
+      align-items: stretch;
+
+      & > .gambol-field {
+        flex: none;
+      }
+    }
   }
 
   .gambol-parse {
@@ -1353,10 +1429,35 @@
     white-space: nowrap;
     vertical-align: middle;
 
-    & > span {
+    & > span,
+    & > a {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    & > a {
+      position: relative;
+      border-radius: var(--radius-sm);
+      color: inherit;
+      text-decoration: none;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block: calc((100% - var(--size-control-sm)) / 2);
+        inset-inline: 0;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      &:active {
+        color: var(--color-text-muted);
+      }
     }
 
     &:has(> .gambol-chip-remove) {
@@ -1739,7 +1840,11 @@
     position: fixed;
     z-index: var(--z-toast);
     inset-inline: 0;
-    inset-block-end: calc(var(--space-4) + var(--safe-bottom));
+    inset-block-end: calc(
+      var(--gambol-bottom-chrome, var(--safe-bottom)) +
+        var(--gambol-footerbar-space, 0px) + var(--gambol-fab-space, 0px) +
+        var(--space-4)
+    );
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -1752,12 +1857,6 @@
   @media (max-width: 48rem) {
     .gambol-toasts {
       align-items: stretch;
-    }
-
-    :root:has(.gambol-tabbar:not([hidden])) .gambol-toasts {
-      inset-block-end: calc(
-        var(--size-bottombar) + var(--space-2) + var(--safe-bottom)
-      );
     }
   }
 
@@ -1821,7 +1920,9 @@
   .gambol-badge {
     --gambol-badge-bg: var(--color-surface-subtle);
     --gambol-badge-fg: var(--color-text);
-    --gambol-badge-border: transparent;
+    /* The border keeps a neutral badge visible on overlays, whose colour is
+       close to surface-subtle in some dark palettes. */
+    --gambol-badge-border: var(--color-border);
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -1962,6 +2063,10 @@
     &[data-state="running"] {
       background: var(--color-info-text);
       animation: gambol-pulse var(--duration-pulse) var(--easing) infinite;
+    }
+
+    &[data-state="ok"] {
+      background: var(--color-success-text);
     }
 
     &[data-state="error"] {
@@ -2144,13 +2249,18 @@
 
   .gambol-topbar-title {
     flex: 1 1 auto;
-    min-width: 0;
+    min-width: min(calc(var(--size-control) * 3), 40%);
     margin: 0;
     overflow: hidden;
     font-size: var(--font-size-lg);
     line-height: var(--line-height-lg);
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    & > .gambol-icon {
+      margin-inline-end: var(--space-2);
+      color: var(--gambol-tint, currentColor);
+    }
   }
 
   .gambol-topbar-actions {
@@ -2672,6 +2782,8 @@
   }
 
   .gambol-dialog {
+    /* The reset removes the browser's centring of a modal dialog. */
+    margin: auto;
     width: min(calc(100% - var(--space-8)), var(--size-dialog));
     max-height: calc(100% - var(--space-12));
     border-radius: var(--radius-sheet);
@@ -3051,7 +3163,7 @@
     display: grid;
     grid-template-columns: repeat(
       auto-fit,
-      minmax(min(100%, var(--size-list)), 1fr)
+      minmax(min(100%, var(--size-sidenav)), 1fr)
     );
     gap: var(--space-5) var(--space-8);
   }
@@ -3408,6 +3520,11 @@
     & .gambol-list-actions {
       position: relative;
       z-index: 1;
+
+      /* An open menu inside the actions must paint over later rows. */
+      &:has([aria-expanded="true"]) {
+        z-index: var(--z-overlay);
+      }
     }
 
     @media (hover: hover) {
@@ -3576,6 +3693,125 @@
     gap: var(--space-1);
   }
 
+  .gambol-details {
+    --gambol-details-fg: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: var(--color-surface);
+
+    & > summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--size-control);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-container);
+      color: var(--gambol-details-fg);
+      font-weight: var(--font-weight-medium);
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        content: "";
+        flex: none;
+        width: calc(var(--space-1) + var(--space-05));
+        height: calc(var(--space-1) + var(--space-05));
+        margin-inline: var(--space-1);
+        border: solid currentColor;
+        border-width: var(--border-width-strong) var(--border-width-strong) 0 0;
+        rotate: 45deg;
+        transition: rotate var(--duration-fast) var(--easing);
+      }
+
+      &:dir(rtl)::before {
+        rotate: -135deg;
+      }
+
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--focus-width));
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--color-surface-hover);
+        }
+      }
+
+      &:active {
+        background: var(--color-surface-active);
+      }
+    }
+
+    &[open] > summary {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+
+      &::before {
+        rotate: 135deg;
+      }
+    }
+  }
+
+  .gambol-details-warning {
+    --gambol-details-fg: var(--color-warning-text);
+    border-color: var(--color-warning-border);
+  }
+
+  .gambol-details-danger {
+    --gambol-details-fg: var(--color-danger-text);
+    border-color: var(--color-danger-border);
+  }
+
+  .gambol-details-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-4) var(--space-4)
+      calc(var(--space-4) + var(--space-5));
+  }
+
+  .gambol-stats {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, calc(var(--size-control-lg) * 2.5)), 1fr)
+    );
+    gap: var(--space-2);
+    margin: 0;
+
+    & > div {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+      min-width: 0;
+      padding: var(--space-2) var(--space-3);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-control);
+      background: var(--color-surface);
+    }
+
+    & dt {
+      color: var(--color-text-muted);
+      font-size: var(--font-size-sm);
+      line-height: var(--line-height-sm);
+      font-weight: var(--font-weight-regular);
+    }
+
+    & dd {
+      margin: 0;
+      font-size: var(--font-size-xl);
+      line-height: var(--line-height-xl);
+      font-weight: var(--font-weight-semibold);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+  }
+
   .gambol-code-block {
     position: relative;
     min-width: 0;
@@ -3589,6 +3825,26 @@
     position: absolute;
     inset-block-start: var(--space-2);
     inset-inline-end: var(--space-2);
+  }
+
+  /* On a phone the code is too narrow to share its first line with the
+     button, so the button sits above the block instead. */
+  @media (max-width: 48rem) {
+    .gambol-code-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+
+      & > pre {
+        padding-inline-end: var(--space-4);
+      }
+    }
+
+    .gambol-code-copy {
+      position: static;
+      align-self: flex-end;
+      order: -1;
+    }
   }
 
   .gambol-secret {
@@ -3843,6 +4099,11 @@
   .gambol-consent {
     width: 100%;
     max-width: var(--size-auth);
+
+    & :is(h1, h2, h3) {
+      font-size: var(--font-size-xl);
+      line-height: var(--line-height-xl);
+    }
   }
 
   .gambol-consent-app {
@@ -4033,7 +4294,8 @@
     display: block;
     width: 100%;
     min-width: 0;
-    margin: 0;
+    min-height: var(--size-control-sm);
+    margin: calc((var(--line-height-md) - var(--size-control-sm)) / 2) 0;
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
@@ -4458,6 +4720,11 @@
     padding: var(--space-6) calc(var(--space-6) + var(--safe-right))
       calc(var(--space-8) + var(--safe-bottom))
       calc(var(--space-6) + var(--safe-left));
+
+    /* A page inside main brings its own padding. */
+    &:has(> .gambol-page) {
+      padding: 0;
+    }
   }
 
   .gambol-workspace {
@@ -4490,8 +4757,12 @@
     background: var(--color-surface);
     overflow-y: auto;
 
-    & > .gambol-topbar {
+    & > * {
       flex: none;
+    }
+
+    & > .gambol-list-detail {
+      flex: 1 1 auto;
     }
   }
 
@@ -4533,6 +4804,58 @@
         border: 0;
         animation: gambol-slide-from-end var(--duration-medium) var(--easing);
       }
+    }
+  }
+
+  .gambol-subbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-height: var(--size-control-lg);
+    padding: var(--space-2) calc(var(--space-4) + var(--safe-right))
+      var(--space-2) calc(var(--space-4) + var(--safe-left));
+    border-block-end: var(--border-width) solid var(--color-border);
+    background: var(--color-surface);
+
+    .gambol-topbar ~ & {
+      inset-block-start: calc(var(--size-topbar) + var(--safe-top));
+    }
+  }
+
+  .gambol-footerbar {
+    position: sticky;
+    inset-block-end: var(--gambol-bottom-chrome, 0px);
+    z-index: var(--z-sticky);
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: calc(var(--size-control) + var(--space-4));
+    margin-block-start: auto;
+    padding: var(--space-2) calc(var(--space-4) + var(--safe-right))
+      calc(var(--space-2) + var(--gambol-footerbar-safe, var(--safe-bottom)))
+      calc(var(--space-4) + var(--safe-left));
+    border-block-start: var(--border-width) solid var(--color-border);
+    background: var(--color-surface);
+
+    & > .gambol-btn:not(.gambol-btn-icon) {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .gambol-subbar {
+      position: static;
+      /* Not sticky here, so it must not trap its popovers under later bars. */
+      z-index: auto;
+    }
+
+    .gambol-footerbar {
+      display: flex;
     }
   }
 
@@ -4580,7 +4903,7 @@
   }
 
   @media (max-width: 48rem) {
-    .gambol-shell-main,
+    .gambol-shell-main:not(:has(> .gambol-page)),
     .gambol-page {
       padding: var(--space-4) calc(var(--space-4) + var(--safe-right))
         calc(var(--space-6) + var(--safe-bottom))

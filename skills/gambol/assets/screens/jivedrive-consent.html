@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-AU" data-gambol-follower>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Connect an app · JiveDrive</title>
+    <link rel="stylesheet" href="../tokens.css" />
+    <link rel="stylesheet" id="gambol-palette" href="../palettes/teal-paper.css" />
+    <link rel="stylesheet" id="gambol-typeface" href="../typefaces/figtree.css" />
+    <link rel="stylesheet" href="../components.css" />
+    <script src="../switcher.js"></script>
+  </head>
+  <body>
+    <!-- Lucide icons (https://lucide.dev), ISC licence: Copyright (c) Lucide Contributors. -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+      <symbol id="lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="lucide-hard-drive" viewBox="0 0 24 24"><path d="M10 16h.01" /> <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <path d="M21.946 12.013H2.054" /> <path d="M6 16h.01" /></symbol>
+      <symbol id="lucide-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+      <symbol id="lucide-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+    </svg>
+    <a class="gambol-skip-link" href="#main">Skip to content</a>
+    <main class="gambol-auth" id="main" tabindex="-1">
+      <div class="gambol-auth-panel">
+        <div class="gambol-auth-brand"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><p>JiveDrive</p></div>
+        <article class="gambol-card gambol-consent" aria-labelledby="consent-title">
+          <div class="gambol-card-body">
+            <div class="gambol-consent-app">
+              <span class="gambol-avatar gambol-avatar-lg" aria-hidden="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span>
+              <div>
+                <h1 id="consent-title">Claude wants to access your JiveDrive</h1>
+                <span class="gambol-muted"><small>Signed in as <strong>john</strong></small></span>
+              </div>
+            </div>
+            <p>After you decide, you return to <strong>claude.ai</strong>.</p>
+            <p>If you allow it, it can do the following in your drive and in folders shared with you:</p>
+            <ul class="gambol-consent-list">
+              <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>List, search and read files</span></li>
+              <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>Create folders</span></li>
+              <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>Write new files, and replace existing files when asked</span></li>
+              <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>Move files</span></li>
+              <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>Create public share links to files</span></li>
+            </ul>
+            <p><strong>It cannot delete files.</strong></p>
+            <div class="gambol-alert gambol-alert-warning">
+              <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-triangle-alert" /></svg>
+              <div class="gambol-alert-body">The name above is chosen by the app itself. Only allow apps you trust. You can disconnect it at any time in Settings.</div>
+            </div>
+            <div class="gambol-consent-actions">
+              <button class="gambol-btn" type="button">Deny</button>
+              <button class="gambol-btn gambol-btn-primary" type="button">Allow</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
