@@ -18,6 +18,14 @@ accent, and a warm brown-black dark theme. Type is
 voices: casual headings, a linear sans for body text and a monospace for
 code.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png" />
+  <img
+    src="docs/preview-light.png"
+    alt="The Gambol component preview: a header with theme and density selects, a section list down the left, and cards showing headings, body text, lists, code, tags, a search field and buttons."
+  />
+</picture>
+
 Open [preview.html](skills/gambol/assets/preview.html) in a browser to see
 every component in every state. It switches light or dark and compact or
 touch density.
