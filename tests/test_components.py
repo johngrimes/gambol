@@ -1,4 +1,4 @@
-"""Checks for components.css, preview.html, switcher.js and the component docs."""
+"""Checks for components.css, the density tokens, preview.html and the component docs."""
 
 import re
 from html.parser import HTMLParser
@@ -11,53 +11,9 @@ REFERENCES = ASSETS.parent / "references"
 COMPONENTS = strip_comments((ASSETS / "components.css").read_text())
 TOKENS_CSS = strip_comments((ASSETS / "tokens.css").read_text())
 PREVIEW = (ASSETS / "preview.html").read_text()
-SWITCHER = (ASSETS / "switcher.js").read_text()
 DOCS = (REFERENCES / "components.md").read_text() + (REFERENCES / "layouts.md").read_text()
 
-# The colour and typeface token sets from the build contract. Palette and
-# typeface files, when present, must define these; components may use them.
-COLOUR_TOKENS = {
-    f"--color-{name}"
-    for name in """
-    canvas surface surface-subtle surface-hover surface-active surface-selected
-    surface-selected-strong overlay inverse-surface inverse-text border
-    border-control border-control-hover text text-muted text-disabled accent
-    accent-hover accent-active accent-text accent-subtle text-on-accent focus
-    highlight highlight-text flag success-text success-subtle success-border
-    warning-text warning-subtle warning-border danger-text danger-subtle
-    danger-border info-text info-subtle info-border success text-on-success
-    warning text-on-warning danger danger-hover text-on-danger backdrop
-    """.split()
-} | {f"--color-category-{n}" for n in range(1, 9)}
-
-TYPEFACE_TOKENS = {
-    "--font-heading",
-    "--font-body",
-    "--font-mono",
-    "--font-weight-regular",
-    "--font-weight-medium",
-    "--font-weight-semibold",
-    "--font-weight-heading",
-    "--letter-spacing-heading",
-    "--letter-spacing-caps",
-    "--font-variation-heading",
-    "--font-variation-body",
-    "--font-variation-mono",
-}
-
-
-def _first_option(directory: str) -> set[str]:
-    files = sorted((ASSETS / directory).glob("*.css"))
-    return set(declarations(files[0].read_text())) if files else set()
-
-
-ALLOWED_TOKENS = (
-    set(declarations(TOKENS_CSS))
-    | COLOUR_TOKENS
-    | TYPEFACE_TOKENS
-    | _first_option("palettes")
-    | _first_option("typefaces")
-)
+ALLOWED_TOKENS = set(declarations(TOKENS_CSS))
 
 PIECES = list(walk(COMPONENTS))
 DECLARATIONS = [(text, ancestors) for kind, text, ancestors in PIECES if kind == "declaration"]
@@ -247,9 +203,8 @@ def test_preview_page_setup():
     )
     assert "viewport-fit=cover" in viewport
     assert "user-scalable" not in viewport and "maximum-scale" not in viewport
-    links = {a.get("id"): a.get("href") for tag, a in COLLECTOR.attributes if tag == "link"}
-    assert links["gambol-palette"].startswith("palettes/")
-    assert links["gambol-typeface"].startswith("typefaces/")
+    sheets = [a["href"] for tag, a in COLLECTOR.attributes if tag == "link" and a.get("rel") == "stylesheet"]
+    assert sheets == ["tokens.css", "components.css"]
     assert any("data-gambol-switcher" in a for _, a in COLLECTOR.attributes)
     assert any(
         tag == "a" and a.get("href", "").startswith("explorer.html") and "data-gambol-carry-hash" in a
@@ -263,30 +218,9 @@ def test_preview_icons_exist_in_sprite():
     assert used <= symbols, sorted(used - symbols)
 
 
-# switcher.js ---------------------------------------------------------------
-
-PALETTES = ["teal-paper", "terracotta", "moss", "plum", "harbour", "coral"]
-TYPEFACES = ["figtree", "fraunces", "recursive", "atkinson", "bricolage", "nunito"]
-
-
-@pytest.mark.parametrize("option", PALETTES + TYPEFACES)
-def test_switcher_lists_every_option(option):
-    assert f'id: "{option}"' in SWITCHER
-
-
-@pytest.mark.parametrize(
-    "directory, option", [("palettes", p) for p in PALETTES] + [("typefaces", t) for t in TYPEFACES]
-)
-def test_switcher_options_have_files(directory, option):
-    if not (ASSETS / directory).is_dir():
-        pytest.skip(f"{directory} not written yet")
-    assert (ASSETS / directory / f"{option}.css").is_file()
-
-
 # Documentation -------------------------------------------------------------
 
 DOCUMENTED = set(re.findall(r"(?<![\w-])(gambol-[a-z0-9]+(?:-[a-z0-9]+)*)", DOCS))
-NOT_CLASSES = {"gambol-palette", "gambol-typeface"}  # link element ids
 
 
 def test_docs_cover_every_class():
@@ -294,5 +228,5 @@ def test_docs_cover_every_class():
 
 
 def test_docs_mention_no_undefined_class():
-    stray = DOCUMENTED - DEFINED - NOT_CLASSES
+    stray = DOCUMENTED - DEFINED
     assert not stray, f"docs mention undefined classes: {sorted(stray)}"

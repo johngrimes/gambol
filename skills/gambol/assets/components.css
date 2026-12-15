@@ -2,10 +2,10 @@
  * Gambol components, version 0.1.0.
  * Author: John Grimes. MIT licence.
  *
- * Load after tokens.css, one palette and one typeface. Every value comes from
- * a token. Local custom properties start with --gambol- and are set by
- * components or, where a component says so, inline by the app (for example
- * --gambol-depth on a tree row).
+ * Load after tokens.css. Every value comes from a token. Local custom
+ * properties start with --gambol- and are set by components or, where a
+ * component says so, inline by the app (for example --gambol-depth on a tree
+ * row).
  *
  * Hover styles live inside @media (hover: hover). State comes from HTML
  * attributes: :disabled, :checked, aria-*, open, hidden and data-state.
@@ -1921,7 +1921,7 @@
     --gambol-badge-bg: var(--color-surface-subtle);
     --gambol-badge-fg: var(--color-text);
     /* The border keeps a neutral badge visible on overlays, whose colour is
-       close to surface-subtle in some dark palettes. */
+       close to surface-subtle in the dark theme. */
     --gambol-badge-border: var(--color-border);
     display: inline-flex;
     flex: none;

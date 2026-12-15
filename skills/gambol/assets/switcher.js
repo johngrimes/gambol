@@ -1,17 +1,13 @@
 /*
- * Gambol switcher, version 0.2.0.
+ * Gambol switcher, version 0.3.0.
  * Author: John Grimes. MIT licence.
  *
  * Development aid for preview.html, explorer.html and the explorer's
- * screens only: apps never load it. It renders palette, typeface, theme and
- * density selects into every element with a data-gambol-switcher attribute
- * and keeps the choice in the URL hash, e.g.
- * #palette=moss&typeface=nunito&theme=dark&density=touch, so a combination
- * can be bookmarked and shared between the pages. Links
- * marked data-gambol-carry-hash keep the current hash. Works from file://.
- *
- * The page must contain <link id="gambol-palette"> and
- * <link id="gambol-typeface"> elements whose href ends in "<id>.css".
+ * screens only: apps never load it. It renders theme and density selects
+ * into every element with a data-gambol-switcher attribute and keeps the
+ * choice in the URL hash, e.g. #theme=dark&density=touch, so a combination
+ * can be bookmarked and shared between the pages. Links marked
+ * data-gambol-carry-hash keep the current hash. Works from file://.
  *
  * Follower mode: a page whose root is <html data-gambol-follower> (the
  * explorer's screen pages) renders no controls. It applies the hash on load
@@ -19,32 +15,16 @@
  * only the hash of the iframe's location, without a reload.
  *
  * Whenever the choice changes, window receives a "gambol:change" event whose
- * detail is { state, hash }, e.g. { state: { palette: "moss", ... },
- * hash: "#palette=moss&..." }, where hash carries the four choices only.
- * window.gambolSwitcher exposes { options, read, set, hashFor } to pages
- * that offer more ways to choose, such as the explorer's overview cards.
+ * detail is { state, hash }, e.g. { state: { theme: "dark", ... },
+ * hash: "#theme=dark&density=auto" }, where hash carries the two choices
+ * only. window.gambolSwitcher exposes { options, read, set, hashFor } to
+ * pages that offer more ways to choose, such as the explorer's gallery.
  */
 
 (() => {
   "use strict";
 
   const OPTIONS = {
-    palette: [
-      { id: "teal-paper", name: "Teal paper", description: "Paper neutrals, deep teal accent, gold highlight." },
-      { id: "terracotta", name: "Terracotta", description: "Warm sand neutrals with a fired-clay accent." },
-      { id: "moss", name: "Moss", description: "Stone neutrals with an olive-green accent." },
-      { id: "plum", name: "Plum", description: "Warm greys with an aubergine accent." },
-      { id: "harbour", name: "Harbour", description: "Cream neutrals with a warm indigo-blue accent." },
-      { id: "coral", name: "Coral", description: "Blush neutrals with a coral-red accent." },
-    ],
-    typeface: [
-      { id: "figtree", name: "Figtree", description: "Friendly geometric sans throughout, JetBrains Mono for code." },
-      { id: "fraunces", name: "Fraunces", description: "Soft serif headings over Source Sans 3, Source Code Pro for code." },
-      { id: "recursive", name: "Recursive", description: "Casual headings, linear body and mono from one variable family." },
-      { id: "atkinson", name: "Atkinson Hyperlegible", description: "Hyperlegible Next for text, Hyperlegible Mono for code." },
-      { id: "bricolage", name: "Bricolage", description: "Bricolage Grotesque headings, Instrument Sans body, Geist Mono." },
-      { id: "nunito", name: "Nunito", description: "Rounded Nunito headings, Nunito Sans body, Fira Code." },
-    ],
     theme: [
       { id: "system", name: "System", description: "Follow the operating system." },
       { id: "light", name: "Light", description: "Force the light theme." },
@@ -57,29 +37,16 @@
     ],
   };
 
-  const LABELS = { palette: "Palette", typeface: "Typeface", theme: "Theme", density: "Density" };
+  const LABELS = { theme: "Theme", density: "Density" };
   const KEYS = Object.keys(OPTIONS);
   const root = document.documentElement;
 
-  function defaults() {
-    const state = {};
-    for (const key of KEYS) state[key] = OPTIONS[key][0].id;
-    for (const key of ["palette", "typeface"]) {
-      const link = document.getElementById(`gambol-${key}`);
-      const match = link && link.getAttribute("href").match(/([\w-]+)\.css$/);
-      if (match && OPTIONS[key].some((o) => o.id === match[1])) state[key] = match[1];
-    }
-    return state;
-  }
-
-  const initial = defaults();
-
   function readHash() {
     const params = new URLSearchParams(location.hash.slice(1));
-    const state = { ...initial };
+    const state = {};
     for (const key of KEYS) {
       const value = params.get(key);
-      if (value && OPTIONS[key].some((o) => o.id === value)) state[key] = value;
+      state[key] = OPTIONS[key].some((o) => o.id === value) ? value : OPTIONS[key][0].id;
     }
     return state;
   }
@@ -91,12 +58,6 @@
   }
 
   function apply(state) {
-    for (const key of ["palette", "typeface"]) {
-      const link = document.getElementById(`gambol-${key}`);
-      if (!link) continue;
-      const href = link.getAttribute("href").replace(/[\w-]+\.css$/, `${state[key]}.css`);
-      if (link.getAttribute("href") !== href) link.setAttribute("href", href);
-    }
     if (state.theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", state.theme);
     if (state.density === "auto") root.removeAttribute("data-density");
@@ -116,7 +77,7 @@
 
   /**
    * Replaces the hash with one carrying the given changes and applies it.
-   * Keys other than the four choices (a page's own state, such as the
+   * Keys other than the two choices (a page's own state, such as the
    * explorer's screen) are kept in the hash too; null removes one.
    */
   function set(changes) {

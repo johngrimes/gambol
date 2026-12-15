@@ -1,48 +1,16 @@
-"""Checks for explorer.html and the screens it shows.
-
-explorer.html embeds each palette's colour tokens and each typeface's font
-tokens, scoped to .explorer-palette-<id> and .explorer-typeface-<id>, so its
-overview cards can render every option at once (file:// pages cannot fetch the
-CSS files). Run this file directly to regenerate that block after changing a
-palette or typeface:
-
-    uv run --with pytest python tests/test_explorer.py
-"""
+"""Checks for explorer.html and the screens it shows."""
 
 import json
 import re
-import sys
 from html.parser import HTMLParser
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from gambol_css import ASSETS, declarations, strip_comments  # noqa: E402
+from gambol_css import ASSETS, strip_comments
 
 EXPLORER_PATH = ASSETS / "explorer.html"
 SCREENS = ASSETS / "screens"
-PALETTES = ["teal-paper", "terracotta", "moss", "plum", "harbour", "coral"]
-TYPEFACES = ["figtree", "fraunces", "recursive", "atkinson", "bricolage", "nunito"]
 DEFINED = set(re.findall(r"\.(gambol-[\w-]+)", strip_comments((ASSETS / "components.css").read_text())))
-
-GENERATED = re.compile(r'(<style id="explorer-generated">)(.*?)(\n\s*</style>)', re.DOTALL)
-
-
-def generate() -> str:
-    """Return the scoped palette and typeface token rules for explorer.html."""
-    lines = [
-        "      /* Generated from palettes/*.css and typefaces/*.css by",
-        "         `uv run --with pytest python tests/test_explorer.py`. Do not edit by hand. */",
-    ]
-    for kind, ids in (("palette", PALETTES), ("typeface", TYPEFACES)):
-        for option in ids:
-            lines.append(f"      .explorer-{kind}-{option} {{")
-            css = (ASSETS / f"{kind}s" / f"{option}.css").read_text()
-            lines += [f"        {name}: {value};" for name, value in declarations(css).items()]
-            lines.append("      }")
-    return "".join(f"\n{line}" for line in lines)
 
 
 # Page parsing --------------------------------------------------------------
@@ -76,10 +44,8 @@ class _Page(HTMLParser):
     def stylesheets(self) -> list[dict]:
         return [a for tag, a in self.tags if tag == "link" and a.get("rel") == "stylesheet"]
 
-    def style_text(self, *, generated: bool = True) -> str:
-        return "\n".join(
-            text for a, text in self.styles if generated or a.get("id") != "explorer-generated"
-        )
+    def style_text(self) -> str:
+        return "\n".join(text for _, text in self.styles)
 
 
 EXPLORER_TEXT = EXPLORER_PATH.read_text()
@@ -135,12 +101,6 @@ def test_explorer_lists_every_screen():
     assert set(listed) == {path.stem for path in SCREEN_FILES}
 
 
-def test_explorer_generated_tokens_match_option_files():
-    match = GENERATED.search(EXPLORER_TEXT)
-    assert match, "explorer.html has no explorer-generated style block"
-    assert match.group(2) == generate(), "run `uv run --with pytest python tests/test_explorer.py` to regenerate"
-
-
 def test_explorer_uses_only_defined_classes():
     own = set(re.findall(r"\.(explorer-[\w-]+)", EXPLORER.style_text()))
     for name in EXPLORER.classes():
@@ -148,7 +108,7 @@ def test_explorer_uses_only_defined_classes():
 
 
 def test_explorer_inline_css_uses_tokens():
-    css = EXPLORER.style_text(generated=False) + _style_attributes(EXPLORER)
+    css = EXPLORER.style_text() + _style_attributes(EXPLORER)
     assert not _literals(css, frame_sizes=True)
 
 
@@ -162,16 +122,7 @@ def test_explorer_page_setup():
     html = next(a for tag, a in EXPLORER.tags if tag == "html")
     assert html.get("lang") == "en-AU"
     assert "data-gambol-follower" not in html
-    sheets = [a["href"] for a in EXPLORER.stylesheets()]
-    assert sheets == [
-        "tokens.css",
-        "palettes/teal-paper.css",
-        *(f"typefaces/{t}.css" for t in TYPEFACES),
-        "typefaces/figtree.css",
-        "components.css",
-    ]
-    ids = {a.get("id"): a["href"] for a in EXPLORER.stylesheets() if a.get("id")}
-    assert ids == {"gambol-palette": "palettes/teal-paper.css", "gambol-typeface": "typefaces/figtree.css"}
+    assert [a["href"] for a in EXPLORER.stylesheets()] == ["tokens.css", "components.css"]
     assert any(tag == "script" and a.get("src") == "switcher.js" for tag, a in EXPLORER.tags)
     assert any("data-gambol-switcher" in a for _, a in EXPLORER.tags)
     assert any(
@@ -198,14 +149,7 @@ def test_screen_page_setup(screen):
 @screens
 def test_screen_loads_stylesheets_in_order(screen):
     sheets = SCREEN_PAGES[screen].stylesheets()
-    assert [a["href"] for a in sheets] == [
-        "../tokens.css",
-        "../palettes/teal-paper.css",
-        "../typefaces/figtree.css",
-        "../components.css",
-    ]
-    assert sheets[1].get("id") == "gambol-palette"
-    assert sheets[2].get("id") == "gambol-typeface"
+    assert [a["href"] for a in sheets] == ["../tokens.css", "../components.css"]
     assert any(tag == "script" and a.get("src") == "../switcher.js" for tag, a in SCREEN_PAGES[screen].tags)
 
 
@@ -230,12 +174,3 @@ def test_screen_icons_exist_in_sprite(screen):
     symbols = set(re.findall(r'<symbol id="(lucide-[\w-]+)"', text))
     used = set(re.findall(r'href="#(lucide-[\w-]+)"', text))
     assert used <= symbols, sorted(used - symbols)
-
-
-if __name__ == "__main__":
-    text = EXPLORER_PATH.read_text()
-    updated, count = GENERATED.subn(lambda m: m.group(1) + generate() + m.group(3), text)
-    if count != 1:
-        sys.exit("explorer.html needs exactly one <style id=\"explorer-generated\"> block")
-    EXPLORER_PATH.write_text(updated)
-    print("Regenerated the palette and typeface tokens in explorer.html")

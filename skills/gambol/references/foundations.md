@@ -1,16 +1,15 @@
 # Gambol foundations
 
-This page says which token does which job. Values live in three places:
-`assets/tokens.css` (everything decided), the chosen `assets/palettes/*.css`
-(colour) and the chosen `assets/typefaces/*.css` (fonts). Name a token, never
-a value: the palette and typeface are still being chosen, and the touch
-density changes sizes at run time.
+This page says which token does which job. Every value lives in
+`assets/tokens.css`; [colour.md](colour.md) and [type.md](type.md) describe
+the palette and the typeface. Name a token, never a value: the theme changes
+colours and the touch density changes sizes at run time.
 
 ## Colour
 
 Every colour token has a light and a dark value, written with
 `light-dark()`. Choose the token by the job it does, not by the colour it
-happens to be in one palette.
+happens to be.
 
 | Job                                                         | Token                                              |
 | ----------------------------------------------------------- | -------------------------------------------------- |
@@ -70,17 +69,19 @@ Colour never carries meaning alone: pair it with a word, an icon or a shape
 
 ### Contrast
 
-Each palette is tested (`tests/test_palettes.py`) to WCAG 2.2 AA in both
-themes: 4.5:1 for text against every background it is documented for, and
-3:1 for control edges, focus rings, accent fills, flags and category
-colours. A project that overrides a colour keeps the same ratios.
+The colours are tested (`tests/test_tokens.py`) to WCAG 2.2 AA in both
+themes: 4.5:1 for text against every background it is documented for in
+[colour.md](colour.md), and 3:1 for control edges, focus rings, accent fills,
+flags and category colours. A project that overrides a colour keeps the same
+ratios.
 
 ## Type
 
-Three families come from the typeface: `--font-heading` for `h1` to `h4`
-and dialog titles, `--font-body` for everything else, `--font-mono` for code,
-keyboard keys and identifiers. Some typefaces use variable axes; headings,
-body and code apply `--font-variation-heading`, `--font-variation-body` and
+Three font tokens: `--font-heading` for `h1` to `h4` and dialog titles,
+`--font-body` for everything else, `--font-mono` for code, keyboard keys and
+identifiers. All three are Recursive ([type.md](type.md)), whose variable
+axes give each its voice; headings, body and code apply
+`--font-variation-heading`, `--font-variation-body` and
 `--font-variation-mono`, so project CSS that sets a font family sets the
 matching variation too.
 

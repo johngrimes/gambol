@@ -1,4 +1,4 @@
-"""Checks for the palette files: token set, value form, contrast and categories."""
+"""Checks for the colour and font tokens in tokens.css and the fonts it loads."""
 
 import itertools
 import math
@@ -6,12 +6,13 @@ import re
 
 import pytest
 
-from gambol_css import ASSETS, contrast_ratio, declarations, oklab, strip_comments
+from gambol_css import ASSETS, contrast_ratio, declarations, oklab, strip_comments, walk
 
-PALETTES = ["teal-paper", "terracotta", "moss", "plum", "harbour", "coral"]
+TOKENS_CSS = strip_comments((ASSETS / "tokens.css").read_text(encoding="utf-8"))
+TOKENS = declarations(TOKENS_CSS)
 THEMES = ["light", "dark"]
 
-EXPECTED_TOKENS = {
+COLOUR_TOKENS = {
     f"--color-{name}"
     for name in """
     canvas surface surface-subtle surface-hover surface-active surface-selected
@@ -31,11 +32,27 @@ EXPECTED_TOKENS = {
     """.split()
 }
 
+FONT_TOKENS = {
+    "--font-heading",
+    "--font-body",
+    "--font-mono",
+    "--font-weight-regular",
+    "--font-weight-medium",
+    "--font-weight-semibold",
+    "--font-weight-heading",
+    "--letter-spacing-heading",
+    "--letter-spacing-caps",
+    "--font-variation-heading",
+    "--font-variation-body",
+    "--font-variation-mono",
+}
+
 
 def _pairs(foregrounds, backgrounds, minimum):
     return [(f, b, minimum) for f in foregrounds for b in backgrounds]
 
 
+# The pairs documented in references/colour.md.
 CONTRAST_PAIRS = [
     *_pairs(
         ["text"],
@@ -82,19 +99,25 @@ CONTRAST_PAIRS = [
 MIN_CATEGORY_DISTANCE = 0.07
 
 LIGHT_DARK = re.compile(r"light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)")
+FONT_FACE = re.compile(r"@font-face\s*\{([^{}]*)\}")
+URL = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""")
+FONTS = ASSETS / "fonts"
 
 
-def _source(palette: str) -> str:
-    return (ASSETS / "palettes" / f"{palette}.css").read_text(encoding="utf-8")
-
-
-def _colours(palette: str, theme: str) -> dict[str, str]:
+def _colours(theme: str) -> dict[str, str]:
     """Return token name (without --color-) to hex for one theme."""
     index = THEMES.index(theme) + 1
     return {
-        name.removeprefix("--color-"): LIGHT_DARK.fullmatch(value).group(index)
-        for name, value in declarations(_source(palette)).items()
+        name.removeprefix("--color-"): LIGHT_DARK.fullmatch(TOKENS[name]).group(index)
+        for name in COLOUR_TOKENS
     }
+
+
+def _font_urls() -> list[str]:
+    return [url for face in FONT_FACE.findall(TOKENS_CSS) for url in URL.findall(face)]
+
+
+# Colour --------------------------------------------------------------------
 
 
 def test_contrast_function_matches_known_values():
@@ -105,50 +128,30 @@ def test_contrast_function_matches_known_values():
     assert contrast_ratio("#abcdef", "#abcdef") == pytest.approx(1.0)
 
 
-def test_exactly_the_documented_palettes_exist():
-    found = {path.stem for path in (ASSETS / "palettes").glob("*.css")}
-    assert found == set(PALETTES)
+def test_defines_exactly_the_colour_tokens():
+    names = re.findall(r"(--color-[\w-]+)\s*:", TOKENS_CSS)
+    assert len(names) == len(set(names)), "a colour token is declared twice"
+    assert set(names) == COLOUR_TOKENS
 
 
-@pytest.mark.parametrize("palette", PALETTES)
-def test_header_names_version_and_licence(palette):
-    header = re.match(r"\s*/\*.*?\*/", _source(palette), re.DOTALL)
-    assert header, "palette must open with a header comment"
-    assert "version 0.1.0" in header.group(0)
-    assert "MIT" in header.group(0)
+def test_colour_and_font_tokens_sit_on_root_in_the_tokens_layer():
+    for kind, text, ancestors in walk(TOKENS_CSS):
+        name = text.split(":", 1)[0]
+        if kind == "declaration" and (name in COLOUR_TOKENS or name in FONT_TOKENS):
+            assert ancestors == ("@layer gambol.tokens", ":root"), f"{name} in {ancestors}"
 
 
-@pytest.mark.parametrize("palette", PALETTES)
-def test_declarations_sit_inside_the_tokens_layer(palette):
-    css = " ".join(strip_comments(_source(palette)).split())
-    assert re.fullmatch(r"@layer gambol\.tokens \{ :root \{ [^{}]* \} \}", css)
-
-
-@pytest.mark.parametrize("palette", PALETTES)
-def test_defines_exactly_the_contract_tokens(palette):
-    css = strip_comments(_source(palette))
-    names = re.findall(r"(--[\w-]+)\s*:", css)
-    assert len(names) == len(set(names)), "a token is declared twice"
-    assert set(names) == EXPECTED_TOKENS
-
-
-@pytest.mark.parametrize("palette", PALETTES)
-def test_every_value_is_light_dark_hex(palette):
-    for name, value in declarations(_source(palette)).items():
-        assert LIGHT_DARK.fullmatch(value), f"{name}: {value}"
+@pytest.mark.parametrize("token", sorted(COLOUR_TOKENS))
+def test_every_colour_is_light_dark_hex(token):
+    assert LIGHT_DARK.fullmatch(TOKENS[token]), f"{token}: {TOKENS[token]}"
 
 
 @pytest.mark.parametrize(
-    ("palette", "theme", "foreground", "background", "minimum"),
-    [
-        (palette, theme, *pair)
-        for palette in PALETTES
-        for theme in THEMES
-        for pair in CONTRAST_PAIRS
-    ],
+    ("theme", "foreground", "background", "minimum"),
+    [(theme, *pair) for theme in THEMES for pair in CONTRAST_PAIRS],
 )
-def test_contrast_pair(palette, theme, foreground, background, minimum):
-    colours = _colours(palette, theme)
+def test_contrast_pair(theme, foreground, background, minimum):
+    colours = _colours(theme)
     ratio = contrast_ratio(colours[foreground], colours[background])
     assert ratio >= minimum, (
         f"{foreground} {colours[foreground]} on {background} {colours[background]}: "
@@ -157,12 +160,52 @@ def test_contrast_pair(palette, theme, foreground, background, minimum):
 
 
 @pytest.mark.parametrize("theme", THEMES)
-@pytest.mark.parametrize("palette", PALETTES)
-def test_category_colours_are_distinct(palette, theme):
-    colours = _colours(palette, theme)
+def test_category_colours_are_distinct(theme):
+    colours = _colours(theme)
     categories = {n: oklab(colours[f"category-{n}"]) for n in range(1, 9)}
     for (a, lab_a), (b, lab_b) in itertools.combinations(categories.items(), 2):
         distance = math.dist(lab_a, lab_b)
         assert distance >= MIN_CATEGORY_DISTANCE, (
             f"category-{a} and category-{b} are too close: {distance:.3f}"
         )
+
+
+# Fonts ---------------------------------------------------------------------
+
+
+def test_defines_every_font_token():
+    assert FONT_TOKENS <= set(TOKENS)
+
+
+@pytest.mark.parametrize("role", ["heading", "body", "mono"])
+def test_font_stacks_end_in_a_generic_family(role):
+    assert re.search(r",\s*(sans-serif|serif|monospace)$", TOKENS[f"--font-{role}"])
+
+
+def test_font_faces_swap_and_load_woff2():
+    faces = FONT_FACE.findall(TOKENS_CSS)
+    assert faces
+    for face in faces:
+        assert re.search(r"font-display\s*:\s*swap\s*;", face)
+        assert re.search(r"""format\(\s*["']woff2["']\s*\)""", face)
+        assert re.search(r"font-weight\s*:\s*\d+\s+\d+\s*;", face), "expected a variable weight range"
+
+
+def test_font_urls_resolve_to_licensed_woff2_files():
+    urls = _font_urls()
+    assert urls
+    for url in urls:
+        assert url.startswith("fonts/"), url
+        path = (ASSETS / url).resolve()
+        assert path.is_file(), url
+        with path.open("rb") as file:
+            assert file.read(4) == b"wOF2", url
+        licence = path.parent / "OFL.txt"
+        assert licence.is_file(), licence
+        assert "SIL OPEN FONT LICENSE Version 1.1" in licence.read_text()
+
+
+def test_every_bundled_font_is_used():
+    used = {(ASSETS / url).resolve() for url in _font_urls()}
+    bundled = {path.resolve() for path in FONTS.rglob("*.woff2")}
+    assert bundled == used

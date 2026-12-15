@@ -10,32 +10,24 @@ classes over semantic HTML). It ships no JavaScript and assumes no framework.
 A project copies the stylesheets and writes its own markup or component
 wrappers.
 
-The look is not final yet. Colour comes from one of six palettes and fonts
-from one of six typefaces; `assets/explorer.html` shows the combinations on
-screens from jivedrive and prana-bindu so the final pair can be chosen. Until
-then a project loads one palette and one typeface alongside the decided
-tokens.
+The look: the Harbour palette (cream neutrals, warm indigo-blue accent) in
+light and dark, set in Recursive (casual headings, linear body, mono code).
 
 | File                          | Holds                                                         |
 | ----------------------------- | ------------------------------------------------------------- |
-| `assets/tokens.css`           | Every decided value: type sizes, space, sizes, shape, motion, density |
-| `assets/palettes/*.css`       | Six candidate palettes, each a full colour token set for light and dark |
-| `assets/typefaces/*.css`      | Six candidate typefaces, each a full font token set with its `@font-face` rules |
-| `assets/fonts/`               | The font files and their licences                             |
+| `assets/tokens.css`           | Every token: colour, fonts, type sizes, space, sizes, shape, motion, density |
+| `assets/fonts/`               | The Recursive font file and its licence                       |
 | `assets/components.css`       | Reset, bare element styles and every component                |
 | `assets/preview.html`         | Every component in every state - open it to see the look      |
-| `assets/explorer.html`        | Realistic app screens with a palette and typeface switcher    |
-| `assets/switcher.js`          | The switcher used by the two pages above; never used by apps  |
+| `assets/explorer.html`        | Realistic app screens at desktop and phone size, light and dark |
+| `assets/switcher.js`          | The theme and density switcher for the two pages above; never used by apps |
 
 ## Adopt Gambol in a project
 
-1. Copy `tokens.css`, `components.css`, the chosen `palettes/<id>.css`, the
-   chosen `typefaces/<id>.css` and the `fonts/` folders that typeface uses
-   into a `design-system/` directory the project serves as static files,
-   keeping the `palettes/`, `typefaces/` and `fonts/` subfolders: typefaces
-   load fonts from `../fonts/`.
-2. Load, in this order and before any project CSS: `tokens.css`, the
-   palette, the typeface, `components.css`.
+1. Copy `tokens.css`, `components.css` and the `fonts/` folder into a
+   `design-system/` directory the project serves as static files, keeping
+   `fonts/` beside `tokens.css`: it loads the font from `fonts/recursive/`.
+2. Load `tokens.css`, then `components.css`, before any project CSS.
 3. Put `lang` on `<html>` and include
    `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
    `viewport-fit=cover` lets the page reach the screen edges on a phone;
@@ -44,8 +36,8 @@ tokens.
 The copies stay byte-identical to the skill's files. A project changes
 gambol only by redeclaring tokens on `:root` in its own stylesheet, for
 example `:root { --color-accent: light-dark(#2f5d62, #6fb3b0); }`, keeping the
-contrast that [foundations.md](references/foundations.md) documents for that
-token in both themes.
+contrast that [colour.md](references/colour.md) documents for that token in
+both themes.
 
 ## Build with Gambol
 
@@ -80,19 +72,15 @@ Work in this order for every screen.
    component is missing, compose it from existing ones and tell the user, so
    it can be added to Gambol.
 
-## Choosing the look
+## Seeing the look
 
-Open `assets/explorer.html` in a browser. The bar at the top switches
-palette, typeface, light or dark, and compact or touch density; the palette
-and typeface cards below it show every option at once and pick one on click.
-The screen gallery shows each recreated jivedrive and prana-bindu screen
-(`assets/screens/`) at desktop and phone size, and its compare view lays one
-screen out in all six palettes, all six typefaces, or light and dark side by
-side. The address keeps the combination so it can be bookmarked or shared,
-and the link to `preview.html` carries it across. [references/palettes.md](references/palettes.md)
-and [references/typefaces.md](references/typefaces.md) describe each option.
-Once a pair is chosen, its values are folded into `tokens.css` and the other
-options are removed, in a separate change.
+Open `assets/explorer.html` in a browser. Its gallery shows each recreated
+jivedrive and prana-bindu screen (`assets/screens/`) at desktop and phone
+size, or one screen in light and dark side by side; the bar at the top
+switches light or dark and compact or touch density. The address keeps the
+choice so it can be bookmarked or shared, and the link to `preview.html`
+carries it across. [references/colour.md](references/colour.md) and
+[references/type.md](references/type.md) describe the palette and typeface.
 
 ## Check before finishing
 
@@ -128,7 +116,7 @@ component: edit the files under `skills/gambol/assets/`, show the change in
 `preview.html` (and in `explorer.html` if it affects an app screen), document
 it in the references, raise the version in the header comment of the
 stylesheets you changed, and run `uv run --with pytest pytest tests`. The
-tests check contrast for every documented colour pairing in every palette,
-that every palette and typeface defines the same tokens, the touch density,
-that hover styles apply only where the pointer hovers, and that the preview
-and references cover every class.
+tests check contrast for every documented colour pairing in both themes, the
+colour and font token sets and the font files, the touch density, that hover
+styles apply only where the pointer hovers, and that the preview and
+references cover every class.
