@@ -19,7 +19,7 @@ can do next, and never make them feel at fault.
 ## Capitalisation
 
 Sentence case everywhere: page titles, headings, buttons, menu items, labels,
-tabs. Capitals only for proper nouns and product names (JiveDrive, rclone,
+tabs. Capitals only for proper nouns and product names (GitHub, WebDAV,
 Gambol). Uppercase section labels are styled by CSS, never typed in capitals.
 
 ## Buttons and menu items

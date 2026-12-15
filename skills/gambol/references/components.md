@@ -98,7 +98,7 @@ spare width (and wraps onto its own line before shrinking below
 `--size-icon-sm` for meta lines and chips; `gambol-icon-fill` fills the
 shape (a set flag or star).
 
-Icons draw in `currentColor`. To show a user-chosen colour (a perspective's
+Icons draw in `currentColor`. To show a user-chosen colour (a view's
 icon, a label's colour), use a category token: on a bare icon set
 `style="color: var(--color-category-3)"`; where a component colours its own
 icon (side nav item, rail item, icon tile, file tile, tree group header, top
@@ -622,7 +622,7 @@ button.
 ### Brand
 
 ```html
-<a class="gambol-brand" href="/"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true">…</svg></span>JiveDrive</a>
+<a class="gambol-brand" href="/"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true">…</svg></span>Example</a>
 ```
 
 `gambol-brand` is the app name in the heading font; `gambol-brand-mark` is
@@ -715,7 +715,7 @@ A chevron that points down when expanded: when it has
 ### Icon rail
 
 ```html
-<nav class="gambol-rail" aria-label="Perspectives">
+<nav class="gambol-rail" aria-label="Views">
   <a class="gambol-brand" href="/" aria-label="Home"><span class="gambol-brand-mark">…</span></a>
   <a class="gambol-rail-item" href="/inbox" aria-label="Inbox" aria-current="page">…</a>
   <div class="gambol-rail-end"><a class="gambol-rail-item" href="/settings" aria-label="Settings">…</a></div>
@@ -730,7 +730,7 @@ one (`aria-current`) is raised on the surface and coloured by
 ### Bottom tab bar
 
 ```html
-<nav class="gambol-tabbar" aria-label="Perspectives">
+<nav class="gambol-tabbar" aria-label="Views">
   <a class="gambol-tabbar-item" href="/inbox" aria-current="page"><svg class="gambol-icon" aria-hidden="true">…</svg><span>Inbox</span></a>
   …
   <button class="gambol-tabbar-item" type="button"><svg class="gambol-icon" aria-hidden="true">…</svg><span>More</span></button>
@@ -840,7 +840,7 @@ it. Use `<form method="dialog">` for simple dismissals.
 ```html
 <dialog class="gambol-sheet" aria-labelledby="more-title">
   <span class="gambol-sheet-handle"></span>
-  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="more-title">All perspectives</h2></div>
+  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="more-title">All views</h2></div>
   <div class="gambol-dialog-body">…</div>
 </dialog>
 ```
@@ -963,7 +963,7 @@ show `gambol-listbox-empty` for no matches.
   <div class="gambol-card-header">
     <h2 class="gambol-card-title" id="keys-title">Sync keys</h2>
     <button class="gambol-btn gambol-btn-sm" type="button">New key</button>
-    <p>Use these with rclone to sync a folder.</p>
+    <p>Use these to sync a folder from another device.</p>
   </div>
   <div class="gambol-card-body">…</div>
   <div class="gambol-card-footer">…</div>
@@ -1115,7 +1115,7 @@ value). Tiles fill as many columns as fit.
 
 ```html
 <div class="gambol-code-block">
-  <pre tabindex="0" aria-label="rclone configuration"><code>[jivedrive]
+  <pre tabindex="0" aria-label="Sync configuration"><code>[remote]
 type = s3</code></pre>
   <button class="gambol-btn gambol-btn-sm gambol-code-copy" type="button">Copy</button>
 </div>
@@ -1209,7 +1209,7 @@ when it changes.
 <article class="gambol-card gambol-consent" aria-labelledby="consent-title">
   <div class="gambol-card-body">
     <div class="gambol-consent-app"><span class="gambol-avatar gambol-avatar-lg">…</span>
-      <div><h3 id="consent-title">Claude wants to access your JiveDrive</h3><span class="gambol-muted"><small>Signed in as alice</small></span></div></div>
+      <div><h3 id="consent-title">Example client wants to access your account</h3><span class="gambol-muted"><small>Signed in as alice</small></span></div></div>
     <ul class="gambol-consent-list"><li><svg class="gambol-icon" aria-hidden="true">…</svg><span>Read your files</span></li></ul>
     <div class="gambol-alert gambol-alert-warning">…</div>
     <div class="gambol-consent-actions"><button class="gambol-btn" type="button">Deny</button>

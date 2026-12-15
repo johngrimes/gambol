@@ -1,6 +1,6 @@
 ---
 name: gambol
-description: Gambol, John's design system for his personal web applications (jivedrive, prana-bindu and future projects) - plain CSS tokens and components giving a warm, friendly, accessible tool UI on desktop and phone, in any stack. Use when building, styling, restyling or reviewing the web UI of one of John's personal projects, when choosing its colours, type, spacing, icons or components, when making it work on a phone or by touch, or when the user mentions Gambol or gambol- classes.
+description: Gambol, John's design system for his personal web applications - plain CSS tokens and components giving a warm, friendly, accessible tool UI on desktop and phone, in any stack. Use when building, styling, restyling or reviewing the web UI of one of John's personal projects, when choosing its colours, type, spacing, icons or components, when making it work on a phone or by touch, or when the user mentions Gambol or gambol- classes.
 ---
 
 # Gambol
@@ -19,8 +19,7 @@ light and dark, set in Recursive (casual headings, linear body, mono code).
 | `assets/fonts/`               | The Recursive font file and its licence                       |
 | `assets/components.css`       | Reset, bare element styles and every component                |
 | `assets/preview.html`         | Every component in every state - open it to see the look      |
-| `assets/explorer.html`        | Realistic app screens at desktop and phone size, light and dark |
-| `assets/switcher.js`          | The theme and density switcher for the two pages above; never used by apps |
+| `assets/switcher.js`          | The theme and density switcher for the preview; never used by apps |
 
 ## Adopt Gambol in a project
 
@@ -74,12 +73,10 @@ Work in this order for every screen.
 
 ## Seeing the look
 
-Open `assets/explorer.html` in a browser. Its gallery shows each recreated
-jivedrive and prana-bindu screen (`assets/screens/`) at desktop and phone
-size, or one screen in light and dark side by side; the bar at the top
-switches light or dark and compact or touch density. The address keeps the
-choice so it can be bookmarked or shared, and the link to `preview.html`
-carries it across. [references/colour.md](references/colour.md) and
+Open `assets/preview.html` in a browser. It shows every component in every
+state; the bar at the top switches light or dark and compact or touch
+density. The address keeps the choice so it can be bookmarked or shared.
+[references/colour.md](references/colour.md) and
 [references/type.md](references/type.md) describe the palette and typeface.
 
 ## Check before finishing
@@ -107,15 +104,15 @@ A screen is finished when all of these hold.
 - **Reflow.** At 320px wide the page does not scroll sideways. Only tables
   inside `gambol-table-wrap`, tab lists and day strips scroll sideways.
 - **Both themes viewed.** Screenshot each and compare with
-  `assets/preview.html`, or `assets/explorer.html` at phone width.
+  `assets/preview.html`.
 
 ## Change Gambol itself
 
 Gambol lives in `github.com/johngrimes/gambol`. To add or change a token or
 component: edit the files under `skills/gambol/assets/`, show the change in
-`preview.html` (and in `explorer.html` if it affects an app screen), document
-it in the references, raise the version in the header comment of the
-stylesheets you changed, and run `uv run --with pytest pytest tests`. The
+`preview.html`, document it in the references, raise the version in the
+header comment of the stylesheets you changed, and run
+`uv run --with pytest pytest tests`. The
 tests check contrast for every documented colour pairing in both themes, the
 colour and font token sets and the font files, the touch density, that hover
 styles apply only where the pointer hovers, and that the preview and

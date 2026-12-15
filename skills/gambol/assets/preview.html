@@ -154,7 +154,7 @@
     <header class="preview-header">
       <div class="gambol-stack gambol-gap-sm">
         <h1>Gambol components</h1>
-        <p class="gambol-muted"><small>Every class in every state. <a href="explorer.html" data-gambol-carry-hash>Open the explorer</a></small></p>
+        <p class="gambol-muted"><small>Every class in every state.</small></p>
       </div>
       <div data-gambol-switcher></div>
     </header>
@@ -207,7 +207,7 @@
                 <dt>Term</dt>
                 <dd>Its definition.</dd>
               </dl>
-              <pre tabindex="0"><code>rclone sync ./photos jivedrive:photos</code></pre>
+              <pre tabindex="0"><code>rsync -a ./photos backup:photos</code></pre>
             </div>
             <div class="preview-demo">
               <span class="preview-caption">Skip link (focus it with Tab) and visually hidden text</span>
@@ -351,7 +351,7 @@
               </div>
               <div class="gambol-field">
                 <label class="gambol-label" for="f-dis">Bucket</label>
-                <input class="gambol-input" id="f-dis" type="text" value="jivedrive-prod" disabled />
+                <input class="gambol-input" id="f-dis" type="text" value="example-prod" disabled />
               </div>
               <div class="gambol-field">
                 <label class="gambol-label" for="f-ro">Assigned username</label>
@@ -444,7 +444,7 @@
               <span class="preview-caption">Form row: fields side by side that wrap, with the button lined up with the inputs (stacks below 48rem)</span>
               <form class="gambol-form-row" action="#forms">
                 <div class="gambol-field"><label class="gambol-label" for="fr-user">Username</label><input class="gambol-input" id="fr-user" type="text" /></div>
-                <div class="gambol-field"><label class="gambol-label" for="fr-bucket">Bucket</label><input class="gambol-input" id="fr-bucket" type="text" placeholder="jivedrive" /></div>
+                <div class="gambol-field"><label class="gambol-label" for="fr-bucket">Bucket</label><input class="gambol-input" id="fr-bucket" type="text" placeholder="example" /></div>
                 <div class="gambol-field"><label class="gambol-label" for="fr-prefix">Prefix</label><input class="gambol-input" id="fr-prefix" type="text" placeholder="users/alice/" /></div>
                 <button class="gambol-btn gambol-btn-primary" type="submit">Create invite</button>
               </form>
@@ -600,7 +600,7 @@
                 <span class="gambol-badge gambol-badge-solid">Shared</span><span class="gambol-badge gambol-badge-solid gambol-badge-accent">Accent</span><span class="gambol-badge gambol-badge-solid gambol-badge-success">Done</span><span class="gambol-badge gambol-badge-solid gambol-badge-warning">Soon</span><span class="gambol-badge gambol-badge-solid gambol-badge-danger">Overdue</span><span class="gambol-badge gambol-badge-solid gambol-badge-info">Info</span>
               </div>
               <div class="gambol-cluster">
-                <span class="gambol-badge gambol-badge-outline">Bucket: jivedrive</span>
+                <span class="gambol-badge gambol-badge-outline">Bucket: example</span>
                 <span class="gambol-badge gambol-badge-count">7</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-danger">12</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-warning">3</span><span class="gambol-badge gambol-badge-count gambol-badge-accent">128</span>
               </div>
             </div>
@@ -648,7 +648,7 @@
             <div class="preview-demo preview-demo-wide preview-demo-flush">
               <span class="preview-caption">App top bar: brand, title, actions, account</span>
               <header class="gambol-topbar">
-                <a class="gambol-brand" href="#navigation" aria-label="JiveDrive"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><span class="gambol-hide-narrow">JiveDrive</span></a>
+                <a class="gambol-brand" href="#navigation" aria-label="Example"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><span class="gambol-hide-narrow">Example</span></a>
                 <span class="gambol-topbar-title">Files</span>
                 <div class="gambol-topbar-actions">
                   <button class="gambol-btn gambol-btn-quiet gambol-btn-label-narrow gambol-hide-bar-narrow" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg><span class="gambol-visually-hidden">Upload files</span></button>
@@ -683,8 +683,8 @@
             <div class="preview-demo preview-demo-flush">
               <span class="preview-caption">Icon rail: brand, current item, settings at the end</span>
               <div style="display: flex; height: 26rem">
-                <nav class="gambol-rail" aria-label="Perspectives rail">
-                  <a class="gambol-brand" href="#navigation" aria-label="prana-bindu home"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle" /></svg></span></a>
+                <nav class="gambol-rail" aria-label="Views rail">
+                  <a class="gambol-brand" href="#navigation" aria-label="Home"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle" /></svg></span></a>
                   <a class="gambol-rail-item" href="#navigation" aria-label="Inbox" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg></a>
                   <a class="gambol-rail-item" href="#navigation" aria-label="Projects"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg></a>
                   <a class="gambol-rail-item" href="#navigation" aria-label="Flagged" style="--gambol-tint: var(--color-flag)"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></a>
@@ -697,7 +697,7 @@
             <div class="preview-demo preview-demo-flush">
               <span class="preview-caption">Bottom tab bar (phones; hidden above 48rem)</span>
               <div class="preview-phone" style="height: 9rem">
-                <nav class="gambol-tabbar" aria-label="Perspectives">
+                <nav class="gambol-tabbar" aria-label="Views">
                   <a class="gambol-tabbar-item" href="#navigation" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span></a>
                   <a class="gambol-tabbar-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg><span>Projects</span></a>
                   <a class="gambol-tabbar-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg><span>Flagged</span></a>
@@ -834,10 +834,10 @@
               <div class="preview-stage" style="height: 18rem; display: flex; background: color-mix(in srgb, var(--color-backdrop) 50%, transparent)">
                 <dialog class="gambol-sheet" open aria-labelledby="sheet-1" style="margin: auto auto 0">
                   <span class="gambol-sheet-handle"></span>
-                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="sheet-1">All perspectives</h2></div>
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="sheet-1">All views</h2></div>
                   <div class="gambol-dialog-body">
                     <ul class="gambol-menu" role="menu" aria-label="More">
-                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg><span>New perspective</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg><span>New view</span></button></li>
                       <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-keyboard" /></svg><span>Keyboard shortcuts</span></button></li>
                       <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-log-out" /></svg><span>Sign out</span></button></li>
                     </ul>
@@ -914,7 +914,7 @@
                     <li class="gambol-option" role="option" id="qo-1" aria-selected="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span><mark>Gar</mark>den</span><span class="gambol-option-meta">Project</span></li>
                     <li class="gambol-option" role="option" id="qo-2" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg><span><mark>Gar</mark>age sale</span><span class="gambol-option-meta">Folder</span></li>
                     <li class="gambol-option" role="option" id="qo-3" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-tag" /></svg><span>out<mark>gar</mark>den</span><span class="gambol-option-meta">Tag</span></li>
-                    <li class="gambol-option" role="option" id="qo-4" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-star" /></svg><span>Weekly <mark>gar</mark>dening</span><span class="gambol-option-meta">Perspective</span></li>
+                    <li class="gambol-option" role="option" id="qo-4" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-star" /></svg><span>Weekly <mark>gar</mark>dening</span><span class="gambol-option-meta">View</span></li>
                   </ul>
                   <div class="gambol-dialog-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</span></div>
                 </dialog>
@@ -930,7 +930,7 @@
             <div class="preview-demo preview-canvas">
               <span class="preview-caption">Cards: raised with header, body and footer; flat</span>
               <article class="gambol-card" aria-labelledby="card-1">
-                <div class="gambol-card-header"><h3 class="gambol-card-title" id="card-1">Sync keys</h3><button class="gambol-btn gambol-btn-sm" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>New key</button><p>Use these with rclone to sync a folder.</p></div>
+                <div class="gambol-card-header"><h3 class="gambol-card-title" id="card-1">Sync keys</h3><button class="gambol-btn gambol-btn-sm" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>New key</button><p>Use these to sync a folder from another device.</p></div>
                 <div class="gambol-card-body"><p>No keys yet.</p></div>
                 <div class="gambol-card-footer"><button class="gambol-btn" type="button">Cancel</button><button class="gambol-btn gambol-btn-primary" type="button">Save</button></div>
               </article>
@@ -1044,7 +1044,7 @@
             <div class="preview-demo">
               <span class="preview-caption">Code block with copy button; one-time secret panel</span>
               <div class="gambol-code-block">
-                <pre tabindex="0" aria-label="rclone configuration"><code>[jivedrive]
+                <pre tabindex="0" aria-label="Sync configuration"><code>[remote]
 type = s3
 provider = Other
 endpoint = https://drive.example</code></pre>
@@ -1111,7 +1111,7 @@ endpoint = https://drive.example</code></pre>
               <span class="preview-caption">Consent card: app identity, capabilities, warning, deny and allow</span>
               <article class="gambol-card gambol-consent" aria-labelledby="consent-title">
                 <div class="gambol-card-body">
-                  <div class="gambol-consent-app"><span class="gambol-avatar gambol-avatar-lg"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span><div><h3 id="consent-title">Claude wants to access your JiveDrive</h3><span class="gambol-muted"><small>Redirects to claude.ai · Signed in as alice</small></span></div></div>
+                  <div class="gambol-consent-app"><span class="gambol-avatar gambol-avatar-lg"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span><div><h3 id="consent-title">Example client wants to access your account</h3><span class="gambol-muted"><small>Redirects to client.example · Signed in as alice</small></span></div></div>
                   <p>It will be able to:</p>
                   <ul class="gambol-consent-list">
                     <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>List, search and read your files</span></li>
@@ -1364,7 +1364,7 @@ endpoint = https://drive.example</code></pre>
               <div class="preview-frame">
                 <div class="gambol-shell">
                   <header class="gambol-topbar">
-                    <a class="gambol-brand" href="#layouts"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span>JiveDrive</a>
+                    <a class="gambol-brand" href="#layouts"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span>Example</a>
                     <div class="gambol-topbar-actions">
                       <a class="gambol-btn gambol-btn-quiet gambol-btn-icon" href="#layouts" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg></a>
                       <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-user" /></svg></span><span class="gambol-hide-narrow">alice</span></button>
@@ -1400,7 +1400,7 @@ endpoint = https://drive.example</code></pre>
               <span class="preview-caption">Three-pane workspace: rail, sidebar, main, inspector. Below 48rem: bottom tab bar and FAB; the sidebar moves into a drawer and the inspector opens as a full-screen sheet.</span>
               <div class="preview-frame">
                 <div class="gambol-workspace">
-                  <nav class="gambol-rail" aria-label="Perspectives (workspace)">
+                  <nav class="gambol-rail" aria-label="Views (workspace)">
                     <a class="gambol-brand" href="#layouts" aria-label="Home"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle" /></svg></span></a>
                     <a class="gambol-rail-item" href="#layouts" aria-label="Inbox"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg></a>
                     <a class="gambol-rail-item" href="#layouts" aria-label="Projects" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg></a>
@@ -1438,7 +1438,7 @@ endpoint = https://drive.example</code></pre>
                       <section class="gambol-panel" aria-label="Dates (workspace)"><div class="gambol-field-row"><span class="gambol-field-row-label">Due</span><span class="gambol-field-row-value">Mon 14 Dec</span></div></section>
                     </div>
                   </aside>
-                  <nav class="gambol-tabbar gambol-hide-wide" aria-label="Perspectives (phone)">
+                  <nav class="gambol-tabbar gambol-hide-wide" aria-label="Views (phone)">
                     <a class="gambol-tabbar-item" href="#layouts"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span></a>
                     <a class="gambol-tabbar-item" href="#layouts" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg><span>Projects</span></a>
                     <a class="gambol-tabbar-item" href="#layouts"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar-days" /></svg><span>Forecast</span></a>
@@ -1479,12 +1479,12 @@ endpoint = https://drive.example</code></pre>
                 <div class="gambol-list-detail" style="height: 100%">
                   <div class="gambol-list-detail-list">
                     <ul class="gambol-list" aria-label="Connected apps">
-                      <li class="gambol-list-item gambol-list-item-link" aria-current="true"><span class="gambol-list-lead"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span><div class="gambol-list-body"><a class="gambol-list-title" href="#layouts">Claude</a><span class="gambol-list-meta">Last used today</span></div></li>
-                      <li class="gambol-list-item gambol-list-item-link"><span class="gambol-list-lead"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-smartphone" /></svg></span><div class="gambol-list-body"><a class="gambol-list-title" href="#layouts">rclone on laptop</a><span class="gambol-list-meta">Never used</span></div></li>
+                      <li class="gambol-list-item gambol-list-item-link" aria-current="true"><span class="gambol-list-lead"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span><div class="gambol-list-body"><a class="gambol-list-title" href="#layouts">Example client</a><span class="gambol-list-meta">Last used today</span></div></li>
+                      <li class="gambol-list-item gambol-list-item-link"><span class="gambol-list-lead"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-smartphone" /></svg></span><div class="gambol-list-body"><a class="gambol-list-title" href="#layouts">Sync on laptop</a><span class="gambol-list-meta">Never used</span></div></li>
                     </ul>
                   </div>
                   <div class="gambol-list-detail-detail">
-                    <div class="gambol-page"><div class="gambol-page-header"><h1 class="gambol-page-title">Claude</h1><div class="gambol-page-actions"><button class="gambol-btn gambol-btn-danger" type="button">Revoke</button></div></div><dl class="gambol-kv"><dt>Connected</dt><dd>2 December 2026</dd><dt>Last used</dt><dd>Today</dd></dl></div>
+                    <div class="gambol-page"><div class="gambol-page-header"><h1 class="gambol-page-title">Example client</h1><div class="gambol-page-actions"><button class="gambol-btn gambol-btn-danger" type="button">Revoke</button></div></div><dl class="gambol-kv"><dt>Connected</dt><dd>2 December 2026</dd><dt>Last used</dt><dd>Today</dd></dl></div>
                   </div>
                 </div>
               </div>
@@ -1511,7 +1511,7 @@ endpoint = https://drive.example</code></pre>
               <div class="preview-frame">
                 <div class="gambol-auth">
                   <div class="gambol-auth-panel">
-                    <div class="gambol-auth-brand"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><h1>JiveDrive</h1><p>Your files, everywhere.</p></div>
+                    <div class="gambol-auth-brand"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><h1>Example</h1><p>Your files, everywhere.</p></div>
                     <div class="gambol-card"><div class="gambol-card-body">
                       <div role="alert"></div>
                       <div class="gambol-alert gambol-alert-info" role="status"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-info" /></svg><div class="gambol-alert-body">Waiting for your passkey…</div></div>

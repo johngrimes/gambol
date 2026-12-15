@@ -18,11 +18,9 @@ accent, and a warm brown-black dark theme. Type is
 voices: casual headings, a linear sans for body text and a monospace for
 code.
 
-Open [explorer.html](skills/gambol/assets/explorer.html) in a browser to see
-screens recreated from JiveDrive and prana-bindu at desktop and phone size,
-or in light and dark side by side.
-[preview.html](skills/gambol/assets/preview.html) shows every component in
-every state. Both switch light or dark and compact or touch density.
+Open [preview.html](skills/gambol/assets/preview.html) in a browser to see
+every component in every state. It switches light or dark and compact or
+touch density.
 
 ## What is in the repository
 
@@ -32,9 +30,8 @@ every state. Both switch light or dark and compact or touch density.
 | `skills/gambol/assets/tokens.css`     | Every colour, font, size, space, shape, motion and density value |
 | `skills/gambol/assets/fonts/`         | The Recursive font file and its licence                     |
 | `skills/gambol/assets/components.css` | Reset, bare element styles and every component              |
-| `skills/gambol/assets/screens/`       | JiveDrive and prana-bindu screens built with Gambol         |
 | `skills/gambol/references/`           | Foundations, colour, type, components, layouts, content     |
-| `tests/`                              | Checks on contrast, token sets, fonts, classes and screens  |
+| `tests/`                              | Checks on contrast, token sets, fonts and classes           |
 
 ## Use it with a coding agent
 

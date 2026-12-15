@@ -16,14 +16,14 @@ scaled-down frame. Every layout:
 
 ## App shell with a top bar
 
-For apps with a single column of content (jivedrive).
+For apps with a single column of content.
 
 ```html
 <body>
   <a class="gambol-skip-link" href="#main">Skip to content</a>
   <div class="gambol-shell">
     <header class="gambol-topbar">
-      <a class="gambol-brand" href="/"><span class="gambol-brand-mark">…</span>JiveDrive</a>
+      <a class="gambol-brand" href="/"><span class="gambol-brand-mark">…</span>Example</a>
       <div class="gambol-topbar-actions">…</div>
     </header>
     <main class="gambol-shell-main" id="main" tabindex="-1">
@@ -40,12 +40,12 @@ the top bar drop their text with `gambol-hide-narrow`.
 
 ## Three-pane workspace
 
-For tools with navigation, a list and a detail panel (prana-bindu): an icon
+For tools with navigation, a list and a detail panel: an icon
 rail, a sidebar, the main column and an inspector.
 
 ```html
 <div class="gambol-workspace">
-  <nav class="gambol-rail" aria-label="Perspectives">…</nav>
+  <nav class="gambol-rail" aria-label="Views">…</nav>
   <aside class="gambol-workspace-sidebar" aria-label="Projects">
     <nav class="gambol-sidenav" aria-label="Projects">…</nav>
   </aside>
@@ -61,7 +61,7 @@ rail, a sidebar, the main column and an inspector.
   <aside class="gambol-workspace-inspector" aria-label="Inspector" data-state="open">
     <div class="gambol-inspector">…</div>
   </aside>
-  <nav class="gambol-tabbar" aria-label="Perspectives">…</nav>
+  <nav class="gambol-tabbar" aria-label="Views">…</nav>
   <button class="gambol-fab gambol-hide-wide" type="button" aria-label="Quick entry">…</button>
 </div>
 <dialog class="gambol-drawer" aria-label="Projects">…</dialog>
@@ -212,7 +212,7 @@ change as it is made and show a `gambol-status-pill`, or end the card with a
 ```html
 <main class="gambol-auth" id="main" tabindex="-1">
   <div class="gambol-auth-panel">
-    <div class="gambol-auth-brand"><span class="gambol-brand-mark">…</span><h1>JiveDrive</h1><p>Your files, everywhere.</p></div>
+    <div class="gambol-auth-brand"><span class="gambol-brand-mark">…</span><h1>Example</h1><p>Your files, everywhere.</p></div>
     <div class="gambol-card"><div class="gambol-card-body">
       <div class="gambol-alert gambol-alert-info" role="status">Waiting for your passkey…</div>
       <button class="gambol-btn gambol-btn-primary gambol-btn-lg gambol-btn-block" type="button">Sign in with passkey</button>

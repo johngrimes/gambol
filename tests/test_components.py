@@ -206,10 +206,6 @@ def test_preview_page_setup():
     sheets = [a["href"] for tag, a in COLLECTOR.attributes if tag == "link" and a.get("rel") == "stylesheet"]
     assert sheets == ["tokens.css", "components.css"]
     assert any("data-gambol-switcher" in a for _, a in COLLECTOR.attributes)
-    assert any(
-        tag == "a" and a.get("href", "").startswith("explorer.html") and "data-gambol-carry-hash" in a
-        for tag, a in COLLECTOR.attributes
-    )
 
 
 def test_preview_icons_exist_in_sprite():
