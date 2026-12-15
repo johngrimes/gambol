@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gambol component preview</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="components.css" />
+    <script src="switcher.js"></script>
+    <style>
+      /* Preview page scaffolding only. Not part of gambol. */
+      .preview-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--space-3) var(--space-6);
+        padding: calc(var(--space-3) + var(--safe-top)) calc(var(--space-4) + var(--safe-right)) var(--space-3) calc(var(--space-4) + var(--safe-left));
+        border-bottom: var(--border-width) solid var(--color-border);
+        background: var(--color-surface);
+      }
+      .preview-header h1 { font-size: var(--font-size-xl); line-height: var(--line-height-xl); }
+      .preview-layout {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 1fr);
+        gap: var(--space-8);
+        max-width: 84rem;
+        margin: 0 auto;
+        padding: var(--space-6) calc(var(--space-4) + var(--safe-right)) var(--space-16) calc(var(--space-4) + var(--safe-left));
+      }
+      .preview-toc {
+        position: sticky;
+        top: 7rem;
+        align-self: start;
+        max-height: calc(100dvh - 8rem);
+        overflow: auto;
+      }
+      .preview-toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-05); }
+      .preview-toc li { margin: 0; }
+      .preview-toc a { display: block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); color: var(--color-text); text-decoration: none; }
+      .preview-toc a:active { background: var(--color-surface-active); }
+      @media (hover: hover) { .preview-toc a:hover { background: var(--color-surface-hover); } }
+      .preview-main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-12); }
+      .preview-section { display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: 8rem; }
+      .preview-section > h2 { padding-bottom: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); }
+      .preview-demos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); }
+      .preview-demo { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-container); background: var(--color-surface); }
+      .preview-demo-wide { grid-column: 1 / -1; }
+      .preview-demo-flush { padding: 0; overflow: hidden; }
+      .preview-demo-flush > .preview-caption { padding: var(--space-3) var(--space-4) 0; }
+      .preview-canvas { background: var(--color-canvas); }
+      .preview-caption { color: var(--color-text-muted); font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+      .preview-stage { position: relative; transform: translateZ(0); overflow: hidden; }
+      .preview-stage > dialog { position: relative; inset: auto; margin: 0 auto; z-index: auto; max-height: none; }
+      .preview-popover-stage { min-height: 19rem; }
+      .preview-frame { position: relative; transform: translateZ(0); overflow: hidden; height: 34rem; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-container); background: var(--color-canvas); }
+      .preview-frame-short { height: 22rem; }
+      .preview-frame .gambol-workspace,
+      .preview-frame .gambol-shell,
+      .preview-frame .gambol-auth { height: 100%; min-height: 100%; }
+      .preview-frame .gambol-tabbar,
+      .preview-phone .gambol-tabbar { display: flex; position: absolute; }
+      .preview-frame .gambol-fab { position: absolute; }
+      .preview-phone { position: relative; transform: translateZ(0); overflow: hidden; width: min(100%, 24rem); height: 30rem; margin-inline: auto; border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-sheet); background: var(--color-surface); }
+      .preview-phone .gambol-fab { position: absolute; bottom: calc(var(--size-bottombar) + var(--space-4)); }
+      .preview-phone .gambol-toasts { position: absolute; bottom: calc(var(--size-bottombar) + var(--space-2)); align-items: stretch; }
+      .preview-toast-stage { position: relative; transform: translateZ(0); min-height: 13rem; }
+      .preview-toast-stage .gambol-toasts { bottom: var(--space-4); }
+      .preview-tree { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-container); overflow: hidden; }
+      .preview-swatch { display: flex; flex-direction: column; gap: var(--space-1); }
+      @media (max-width: 48rem) {
+        .preview-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+        .preview-toc { position: static; max-height: none; }
+        .preview-toc ol { flex-direction: row; overflow-x: auto; }
+        .preview-toc a { white-space: nowrap; }
+        .preview-header { position: static; }
+        .preview-section { scroll-margin-top: var(--space-4); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Lucide icons (https://lucide.dev), ISC licence: Copyright (c) Lucide Contributors. -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+      <symbol id="lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+      <symbol id="lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
+      <symbol id="lucide-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+      <symbol id="lucide-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol>
+      <symbol id="lucide-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></symbol>
+      <symbol id="lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="lucide-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="lucide-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="lucide-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="lucide-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+      <symbol id="lucide-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+      <symbol id="lucide-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+      <symbol id="lucide-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol>
+      <symbol id="lucide-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+      <symbol id="lucide-coffee" viewBox="0 0 24 24"><path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" /></symbol>
+      <symbol id="lucide-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+      <symbol id="lucide-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+      <symbol id="lucide-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol>
+      <symbol id="lucide-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+      <symbol id="lucide-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+      <symbol id="lucide-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol>
+      <symbol id="lucide-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+      <symbol id="lucide-folder-plus" viewBox="0 0 24 24"><path d="M12 10v6" /> <path d="M9 13h6" /> <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+      <symbol id="lucide-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+      <symbol id="lucide-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+      <symbol id="lucide-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1" /> <circle cx="9" cy="5" r="1" /> <circle cx="9" cy="19" r="1" /> <circle cx="15" cy="12" r="1" /> <circle cx="15" cy="5" r="1" /> <circle cx="15" cy="19" r="1" /></symbol>
+      <symbol id="lucide-hard-drive" viewBox="0 0 24 24"><path d="M10 16h.01" /> <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <path d="M21.946 12.013H2.054" /> <path d="M6 16h.01" /></symbol>
+      <symbol id="lucide-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
+      <symbol id="lucide-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+      <symbol id="lucide-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
+      <symbol id="lucide-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+      <symbol id="lucide-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+      <symbol id="lucide-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
+      <symbol id="lucide-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+      <symbol id="lucide-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol>
+      <symbol id="lucide-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+      <symbol id="lucide-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+      <symbol id="lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+      <symbol id="lucide-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" /> <circle cx="18" cy="16" r="3" /> <circle cx="6" cy="19" r="3" /></symbol>
+      <symbol id="lucide-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /></symbol>
+      <symbol id="lucide-panel-right" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M15 3v18" /></symbol>
+      <symbol id="lucide-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></symbol>
+      <symbol id="lucide-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
+      <symbol id="lucide-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+      <symbol id="lucide-redo-2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></symbol>
+      <symbol id="lucide-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+      <symbol id="lucide-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol>
+      <symbol id="lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="lucide-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+      <symbol id="lucide-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol>
+      <symbol id="lucide-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol>
+      <symbol id="lucide-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+      <symbol id="lucide-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+      <symbol id="lucide-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol>
+      <symbol id="lucide-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /> <path d="M15 3v5a1 1 0 0 0 1 1h5" /></symbol>
+      <symbol id="lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
+      <symbol id="lucide-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+      <symbol id="lucide-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+      <symbol id="lucide-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+      <symbol id="lucide-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+      <symbol id="lucide-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+      <symbol id="lucide-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+      <symbol id="lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+      <symbol id="lucide-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
+    </svg>
+    <a class="gambol-skip-link" href="#main">Skip to content</a>
+
+    <header class="preview-header">
+      <div class="gambol-stack gambol-gap-sm">
+        <h1>Gambol components</h1>
+        <p class="gambol-muted"><small>Every class in every state.</small></p>
+      </div>
+      <div data-gambol-switcher></div>
+    </header>
+
+    <div class="preview-layout">
+      <nav class="preview-toc" aria-label="Sections">
+        <ol>
+          <li><a href="#base">Base</a></li>
+          <li><a href="#buttons">Buttons</a></li>
+          <li><a href="#forms">Forms</a></li>
+          <li><a href="#choice">Selection and choice</a></li>
+          <li><a href="#feedback">Feedback</a></li>
+          <li><a href="#navigation">Navigation</a></li>
+          <li><a href="#overlays">Overlays</a></li>
+          <li><a href="#data">Data display</a></li>
+          <li><a href="#tree">Outline and tree</a></li>
+          <li><a href="#mark">Status mark</a></li>
+          <li><a href="#date-chip">Date chip</a></li>
+          <li><a href="#inspector">Inspector</a></li>
+          <li><a href="#layouts">Layouts</a></li>
+        </ol>
+      </nav>
+
+      <main id="main" class="preview-main" tabindex="-1">
+        <!-- Base ------------------------------------------------------- -->
+        <section class="preview-section" id="base" aria-labelledby="base-title">
+          <h2 id="base-title">Base</h2>
+          <div class="preview-demos">
+            <div class="preview-demo">
+              <span class="preview-caption">Headings and text</span>
+              <h1>Heading one</h1>
+              <h2>Heading two</h2>
+              <h3>Heading three</h3>
+              <h4>Heading four</h4>
+              <p>Body text with a <a href="#base">link</a>, <strong>strong words</strong>, <em>emphasis</em>, <small>small print</small>, inline <code>code</code>, a key <kbd>Esc</kbd>, a combination <kbd><kbd>⌘</kbd><kbd>K</kbd></kbd> and a <mark>search match</mark>.</p>
+              <hr />
+              <blockquote>A quotation set off from the text.</blockquote>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Lists, definitions and preformatted text</span>
+              <ul>
+                <li>Unordered item</li>
+                <li>Another item</li>
+              </ul>
+              <ol>
+                <li>First step</li>
+                <li>Second step</li>
+              </ol>
+              <dl>
+                <dt>Term</dt>
+                <dd>Its definition.</dd>
+              </dl>
+              <pre tabindex="0"><code>rsync -a ./photos backup:photos</code></pre>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Skip link (focus it with Tab) and visually hidden text</span>
+              <p>The first Tab on this page shows the <a class="gambol-skip-link" href="#main">Skip to content</a> link.</p>
+              <button class="gambol-btn gambol-btn-icon" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-trash-2" /></svg><span class="gambol-visually-hidden">Delete</span></button>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Layout utilities: stack, row, cluster, gaps, push, muted, numbers, truncate, narrow and wide only</span>
+              <div class="gambol-stack gambol-gap-sm">
+                <div class="gambol-row">
+                  <span class="gambol-badge">Row</span><span class="gambol-badge">items</span><span class="gambol-badge gambol-push">pushed</span>
+                </div>
+                <div class="gambol-cluster gambol-gap-lg">
+                  <span class="gambol-badge">Cluster</span><span class="gambol-badge">wraps</span><span class="gambol-badge">with a</span><span class="gambol-badge">large gap</span>
+                </div>
+                <p class="gambol-muted">Muted text, <span class="gambol-num">1,024.50</span> in tabular figures.</p>
+                <p class="gambol-truncate">A very long file name that is truncated with an ellipsis rather than wrapping onto a second line.pdf</p>
+                <p><span class="gambol-hide-narrow">Shown on wide screens only.</span><span class="gambol-hide-wide">Shown on narrow screens only.</span></p>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-wide">
+              <span class="preview-caption">Toolbar: a wrapping row of controls; the search (or a gambol-toolbar-grow item) takes the spare width</span>
+              <div class="gambol-toolbar">
+                <div class="gambol-input-group" role="search" aria-label="Toolbar search">
+                  <svg class="gambol-icon gambol-input-group-icon" aria-hidden="true"><use href="#lucide-search" /></svg>
+                  <input class="gambol-input" type="search" placeholder="Search files" aria-label="Search files (toolbar)" />
+                </div>
+                <button class="gambol-btn" type="button" aria-label="New folder"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder-plus" /></svg><span class="gambol-hide-narrow">New folder</span></button>
+                <label class="gambol-btn gambol-btn-primary gambol-file"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg><span class="gambol-hide-narrow">Upload</span><input type="file" multiple aria-label="Upload files" /></label>
+              </div>
+              <div class="gambol-toolbar">
+                <span class="gambol-toolbar-grow gambol-muted">3 of 12 projects reviewed</span>
+                <button class="gambol-btn gambol-btn-sm" type="button">Review every…</button>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Icons: default, small, filled, tinted with a category colour</span>
+              <div class="gambol-row">
+                <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg> <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-file-text" /></svg> <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar" /></svg> <svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-clock" /></svg> <svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-repeat" /></svg>
+                <svg class="gambol-icon gambol-icon-fill" aria-hidden="true" style="color: var(--color-flag)"><use href="#lucide-flag" /></svg>
+                <svg class="gambol-icon" aria-hidden="true" style="color: var(--color-category-4)"><use href="#lucide-star" /></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Buttons ---------------------------------------------------- -->
+        <section class="preview-section" id="buttons" aria-labelledby="buttons-title">
+          <h2 id="buttons-title">Buttons</h2>
+          <div class="preview-demos">
+            <div class="preview-demo">
+              <span class="preview-caption">Variants</span>
+              <div class="gambol-cluster">
+                <button class="gambol-btn" type="button">Default</button>
+                <button class="gambol-btn gambol-btn-primary" type="button">Primary</button>
+                <button class="gambol-btn gambol-btn-soft" type="button">Soft</button>
+                <button class="gambol-btn gambol-btn-quiet" type="button">Quiet</button>
+                <button class="gambol-btn gambol-btn-danger" type="button">Delete</button>
+                <button class="gambol-btn gambol-btn-danger-quiet" type="button">Remove</button>
+              </div>
+              <p>A <button class="gambol-btn gambol-btn-link" type="button">link-styled button</button> inside text.</p>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Sizes, icon-only and with icon</span>
+              <div class="gambol-cluster">
+                <button class="gambol-btn gambol-btn-sm" type="button">Small</button>
+                <button class="gambol-btn" type="button">Default</button>
+                <button class="gambol-btn gambol-btn-lg" type="button">Large</button>
+              </div>
+              <div class="gambol-cluster">
+                <button class="gambol-btn gambol-btn-primary" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>New folder</button>
+                <button class="gambol-btn gambol-btn-icon" type="button" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg></button>
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="More actions"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button>
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-lg" type="button" aria-label="Search"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-search" /></svg></button>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">States: disabled, loading, toggle pressed, toggle mixed, flag toggle, copied</span>
+              <div class="gambol-cluster">
+                <button class="gambol-btn" type="button" disabled>Disabled</button>
+                <button class="gambol-btn gambol-btn-primary" type="button" disabled>Move here</button>
+                <button class="gambol-btn gambol-btn-primary" type="button" aria-busy="true">Saving</button>
+                <button class="gambol-btn" type="button" aria-busy="true">Loading</button>
+              </div>
+              <div class="gambol-cluster">
+                <button class="gambol-btn" type="button" aria-pressed="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-eye" /></svg>Preview</button>
+                <button class="gambol-btn" type="button" aria-pressed="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-eye" /></svg>Preview</button>
+                <button class="gambol-btn" type="button" aria-pressed="mixed">Multiple values</button>
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-flag" type="button" aria-pressed="false" aria-label="Flag"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button>
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-flag" type="button" aria-pressed="true" aria-label="Flag"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button>
+                <button class="gambol-btn" type="button" data-state="copied"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Copied</button>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Full width, button group</span>
+              <button class="gambol-btn gambol-btn-primary gambol-btn-block gambol-btn-lg" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-key-round" /></svg>Sign in with passkey</button>
+              <div class="gambol-btn-group" role="group" aria-label="History">
+                <button class="gambol-btn" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-undo-2" /></svg>Undo</button>
+                <button class="gambol-btn" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-redo-2" /></svg>Redo</button>
+                <button class="gambol-btn gambol-btn-icon" type="button" aria-label="More"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-down" /></svg></button>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Segmented control: one pressed, mixed (no value pressed), disabled option</span>
+              <div class="gambol-segmented" role="group" aria-label="Theme">
+                <button type="button" aria-pressed="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg>System</button>
+                <button type="button" aria-pressed="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sun" /></svg>Light</button>
+                <button type="button" aria-pressed="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-moon" /></svg>Dark</button>
+              </div>
+              <div class="gambol-segmented" role="group" aria-label="Status (3 items)">
+                <button type="button" aria-pressed="mixed">Active</button>
+                <button type="button" aria-pressed="mixed">Completed</button>
+                <button type="button" aria-pressed="false">Dropped</button>
+                <button type="button" aria-pressed="false" disabled>On hold</button>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Floating action button (fixed to the corner, above the tab bar on phones)</span>
+              <div class="preview-stage" style="height: 8rem">
+                <button class="gambol-fab" type="button" aria-label="Quick entry"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Forms ------------------------------------------------------ -->
+        <section class="preview-section" id="forms" aria-labelledby="forms-title">
+          <h2 id="forms-title">Forms</h2>
+          <div class="preview-demos">
+            <div class="preview-demo">
+              <span class="preview-caption">Fields: label, hint, error</span>
+              <div class="gambol-field">
+                <label class="gambol-label" for="f-name">Folder name</label>
+                <input class="gambol-input" id="f-name" type="text" placeholder="e.g. Receipts" aria-describedby="f-name-hint" />
+                <span class="gambol-hint" id="f-name-hint">Letters, numbers and spaces.</span>
+              </div>
+              <div class="gambol-field">
+                <label class="gambol-label" for="f-user">Username</label>
+                <input class="gambol-input" id="f-user" type="text" value="alice smith" aria-invalid="true" aria-describedby="f-user-error" />
+                <span class="gambol-error" id="f-user-error"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-alert" /></svg>Use lower-case letters and digits only.</span>
+              </div>
+              <div class="gambol-field">
+                <label class="gambol-label" for="f-dis">Bucket</label>
+                <input class="gambol-input" id="f-dis" type="text" value="example-prod" disabled />
+              </div>
+              <div class="gambol-field">
+                <label class="gambol-label" for="f-ro">Assigned username</label>
+                <input class="gambol-input" id="f-ro" type="text" value="alice" readonly />
+                <span class="gambol-hint">Assigned to your account.</span>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Input types and sizes</span>
+              <div class="gambol-field"><label class="gambol-label" for="f-search">Search</label><input class="gambol-input" id="f-search" type="search" placeholder="Search files" /></div>
+              <div class="gambol-field"><label class="gambol-label" for="f-num">Every</label><input class="gambol-input" id="f-num" type="number" value="2" min="1" /></div>
+              <div class="gambol-cluster">
+                <div class="gambol-field"><label class="gambol-label" for="f-date">Date</label><input class="gambol-input" id="f-date" type="date" value="2026-12-15" /></div>
+                <div class="gambol-field"><label class="gambol-label" for="f-time">Time</label><input class="gambol-input" id="f-time" type="time" value="17:00" /></div>
+              </div>
+              <div class="gambol-field">
+                <label class="gambol-label" for="f-select">Link expires after</label>
+                <select class="gambol-input" id="f-select"><option>1 hour</option><option>24 hours</option><option selected>7 days</option><option>30 days</option></select>
+              </div>
+              <div class="gambol-field"><label class="gambol-label" for="f-ta">Note</label><textarea class="gambol-input" id="f-ta" placeholder="Add a note"></textarea></div>
+              <input class="gambol-input gambol-input-sm" type="text" aria-label="Small input" placeholder="Small input" />
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Input groups: leading icon with clear button; read-only with copy</span>
+              <div class="gambol-input-group" role="search">
+                <svg class="gambol-icon gambol-input-group-icon" aria-hidden="true"><use href="#lucide-search" /></svg>
+                <input class="gambol-input" type="search" value="invoice" aria-label="Search files" />
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm gambol-input-group-end" type="button" aria-label="Clear search"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button>
+              </div>
+              <div class="gambol-input-group">
+                <input class="gambol-input" type="text" value="https://drive.example/s/6f2a9c" readonly aria-label="Share link" />
+                <button class="gambol-btn" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-copy" /></svg>Copy</button>
+              </div>
+              <div class="gambol-input-group">
+                <input class="gambol-input" type="text" value="https://drive.example/s/6f2a9c" readonly aria-label="Share link (copied)" />
+                <button class="gambol-btn" type="button" data-state="copied"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Copied</button>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Checkbox, radio, switch (checked, indeterminate, disabled, invalid)</span>
+              <fieldset class="gambol-fieldset">
+                <legend>Show</legend>
+                <label class="gambol-check"><input class="gambol-checkbox" type="checkbox" checked />Show inbox</label>
+                <label class="gambol-check"><input class="gambol-checkbox" type="checkbox" />Show folders in outline</label>
+                <label class="gambol-check"><input class="gambol-checkbox preview-indeterminate" type="checkbox" />Some projects selected</label>
+                <label class="gambol-check"><input class="gambol-checkbox" type="checkbox" disabled />Disabled</label>
+                <label class="gambol-check"><input class="gambol-checkbox" type="checkbox" checked disabled />Disabled and checked</label>
+                <label class="gambol-check"><input class="gambol-checkbox" type="checkbox" aria-invalid="true" />I agree (required)</label>
+              </fieldset>
+              <fieldset class="gambol-fieldset">
+                <legend>Filter</legend>
+                <label class="gambol-check"><input class="gambol-radio" type="radio" name="p-filter" checked /><span>First available<span class="gambol-hint">The first available action in each project.</span></span></label>
+                <label class="gambol-check"><input class="gambol-radio" type="radio" name="p-filter" />Available</label>
+                <label class="gambol-check"><input class="gambol-radio" type="radio" name="p-filter" disabled />Everything</label>
+              </fieldset>
+              <label class="gambol-check"><input class="gambol-switch" type="checkbox" role="switch" checked />Catch up automatically</label>
+              <label class="gambol-check"><input class="gambol-switch" type="checkbox" role="switch" />Keep sorted</label>
+              <label class="gambol-check"><input class="gambol-switch" type="checkbox" role="switch" disabled />Disabled</label>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Field rows (label column) with natural-language parse preview</span>
+              <div class="gambol-field-row">
+                <label class="gambol-field-row-label" for="f-due">Due</label>
+                <div class="gambol-field">
+                  <input class="gambol-input" id="f-due" type="text" value="next fri 5pm" aria-describedby="f-due-parse" />
+                  <output class="gambol-parse" id="f-due-parse" data-state="ok"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-calendar" /></svg>Friday 25 December 2026, 5:00 pm</output>
+                </div>
+              </div>
+              <div class="gambol-field-row">
+                <label class="gambol-field-row-label" for="f-defer">Defer</label>
+                <div class="gambol-field">
+                  <input class="gambol-input" id="f-defer" type="text" value="whenever" aria-invalid="true" aria-describedby="f-defer-parse" />
+                  <output class="gambol-parse" id="f-defer-parse" data-state="error"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-circle-alert" /></svg>Unable to parse date</output>
+                </div>
+              </div>
+              <div class="gambol-field-row">
+                <label class="gambol-field-row-label" for="f-planned">Planned</label>
+                <div class="gambol-field">
+                  <input class="gambol-input" id="f-planned" type="text" value="tomorrow" aria-describedby="f-planned-parse" />
+                  <output class="gambol-parse" id="f-planned-parse" data-state="ok">Wed 16 Dec 2026, 9:00 am</output>
+                  <div class="gambol-cluster gambol-gap-sm"><button class="gambol-btn gambol-btn-sm" type="button">+1 day</button><button class="gambol-btn gambol-btn-sm" type="button">+1 week</button><button class="gambol-btn gambol-btn-sm" type="button">+1 month</button></div>
+                </div>
+              </div>
+              <div class="gambol-field-row">
+                <span class="gambol-field-row-label">Added</span>
+                <span class="gambol-field-row-value">3 December 2026, 9:14 am</span>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-wide">
+              <span class="preview-caption">Form row: fields side by side that wrap, with the button lined up with the inputs (stacks below 48rem)</span>
+              <form class="gambol-form-row" action="#forms">
+                <div class="gambol-field"><label class="gambol-label" for="fr-user">Username</label><input class="gambol-input" id="fr-user" type="text" /></div>
+                <div class="gambol-field"><label class="gambol-label" for="fr-bucket">Bucket</label><input class="gambol-input" id="fr-bucket" type="text" placeholder="example" /></div>
+                <div class="gambol-field"><label class="gambol-label" for="fr-prefix">Prefix</label><input class="gambol-input" id="fr-prefix" type="text" placeholder="users/alice/" /></div>
+                <button class="gambol-btn gambol-btn-primary" type="submit">Create invite</button>
+              </form>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">File input as a button; drop zone idle, drag-over, disabled; character counter</span>
+              <label class="gambol-btn gambol-btn-primary gambol-file"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg>Upload files<input type="file" multiple /></label>
+              <label class="gambol-btn gambol-file"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg>Disabled<input type="file" disabled /></label>
+              <div class="gambol-dropzone"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg><span>Drop files here or</span><label class="gambol-btn gambol-btn-sm gambol-file">Choose files<input type="file" multiple /></label></div>
+              <div class="gambol-dropzone" data-state="over"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg><span>Release to upload 3 files</span></div>
+              <div class="gambol-dropzone" data-state="disabled"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-lock" /></svg><span>Uploads are paused</span></div>
+              <div class="gambol-field">
+                <label class="gambol-label" for="f-label">Key label</label>
+                <input class="gambol-input" id="f-label" type="text" value="Laptop backup" maxlength="64" aria-describedby="f-label-count" />
+                <span class="gambol-counter" id="f-label-count">13 / 64</span>
+              </div>
+              <div class="gambol-cluster"><span class="gambol-counter" data-state="near">58 / 64</span><span class="gambol-counter" data-state="over">70 / 64</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Selection and choice -------------------------------------- -->
+        <section class="preview-section" id="choice" aria-labelledby="choice-title">
+          <h2 id="choice-title">Selection and choice</h2>
+          <div class="preview-demos">
+            <div class="preview-demo">
+              <span class="preview-caption">Combobox with listbox popup: highlighted option, matches, create option</span>
+              <div class="preview-stage" style="min-height: 15rem; overflow: visible">
+                <div class="gambol-combobox">
+                  <input class="gambol-input" type="text" role="combobox" aria-expanded="true" aria-controls="cb-list" aria-activedescendant="cb-2" aria-autocomplete="list" value="hom" aria-label="Project" />
+                  <div class="gambol-combobox-popup">
+                    <ul class="gambol-listbox" role="listbox" id="cb-list" aria-label="Projects">
+                      <li class="gambol-option" role="option" id="cb-1" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span><mark>Hom</mark>e maintenance</span><span class="gambol-option-meta">Personal</span></li>
+                      <li class="gambol-option" role="option" id="cb-2" aria-selected="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span><mark>Hom</mark>ework club</span><span class="gambol-option-meta">Family</span></li>
+                      <li class="gambol-option" role="option" id="cb-3" aria-selected="false" aria-disabled="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>W<mark>hom</mark> to invite (dropped)</span></li>
+                      <li class="gambol-option gambol-option-create" role="option" id="cb-4" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg><span>Create “hom”</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Combobox with no matches</span>
+              <div class="preview-stage" style="min-height: 8rem; overflow: visible">
+                <div class="gambol-combobox">
+                  <input class="gambol-input" type="text" role="combobox" aria-expanded="true" aria-controls="cb-empty" value="zzz" aria-label="Tag" />
+                  <div class="gambol-combobox-popup">
+                    <ul class="gambol-listbox" role="listbox" id="cb-empty" aria-label="Tags"></ul>
+                    <p class="gambol-listbox-empty" role="status">No matches</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Chips: neutral, tag pill with remove, selected chip with clear, linked chip, partial (on some items only)</span>
+              <div class="gambol-cluster">
+                <span class="gambol-chip">Neutral</span>
+                <span class="gambol-chip gambol-chip-accent"><span>errands</span><button class="gambol-chip-remove" type="button" aria-label="Remove tag errands"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span>
+                <span class="gambol-chip"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Home maintenance</span><button class="gambol-chip-remove" type="button" aria-label="Clear project"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span>
+                <a class="gambol-chip" href="#choice"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Go to project</span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-arrow-right" /></svg></a>
+                <span class="gambol-chip"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-list-checks" /></svg><a href="#choice">Garden</a><button class="gambol-chip-remove" type="button" aria-label="Clear project Garden"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span>
+                <span class="gambol-chip gambol-chip-partial"><span>waiting</span><button class="gambol-chip-remove" type="button" aria-label="Remove tag waiting from all"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Swatch picker (radio group of category colours)</span>
+              <fieldset class="gambol-swatches">
+                <legend class="gambol-visually-hidden">Colour</legend>
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 1" style="--gambol-swatch: var(--color-category-1)" />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 2" style="--gambol-swatch: var(--color-category-2)" checked />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 3" style="--gambol-swatch: var(--color-category-3)" />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 4" style="--gambol-swatch: var(--color-category-4)" />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 5" style="--gambol-swatch: var(--color-category-5)" />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 6" style="--gambol-swatch: var(--color-category-6)" />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 7" style="--gambol-swatch: var(--color-category-7)" />
+                <input class="gambol-swatch" type="radio" name="sw" aria-label="Colour 8" style="--gambol-swatch: var(--color-category-8)" />
+              </fieldset>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Icon picker (radio group of tiles)</span>
+              <fieldset class="gambol-tiles">
+                <legend class="gambol-visually-hidden">Icon</legend>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Inbox" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg></label>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Star" checked /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-star" /></svg></label>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Briefcase" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-briefcase" /></svg></label>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Book" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-book-open" /></svg></label>
+                <label class="gambol-tile" style="--gambol-tint: var(--color-category-3)"><input type="radio" name="ic" aria-label="Heart" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-heart" /></svg></label>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Zap" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-zap" /></svg></label>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Coffee" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-coffee" /></svg></label>
+                <label class="gambol-tile"><input type="radio" name="ic" aria-label="Music" /><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-music" /></svg></label>
+              </fieldset>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Weekday toggle circles; month grid; day-of-month grid</span>
+              <div class="gambol-toggle-grid gambol-toggle-grid-round" role="group" aria-label="On these days">
+                <button type="button" aria-pressed="false" aria-label="Sunday">S</button>
+                <button type="button" aria-pressed="true" aria-label="Monday">M</button>
+                <button type="button" aria-pressed="false" aria-label="Tuesday">T</button>
+                <button type="button" aria-pressed="true" aria-label="Wednesday">W</button>
+                <button type="button" aria-pressed="false" aria-label="Thursday">T</button>
+                <button type="button" aria-pressed="true" aria-label="Friday">F</button>
+                <button type="button" aria-pressed="false" aria-label="Saturday" disabled>S</button>
+              </div>
+              <div class="gambol-toggle-grid" role="group" aria-label="In these months" style="--gambol-columns: 6">
+                <button type="button" aria-pressed="true">Jan</button><button type="button" aria-pressed="false">Feb</button><button type="button" aria-pressed="false">Mar</button><button type="button" aria-pressed="true">Apr</button><button type="button" aria-pressed="false">May</button><button type="button" aria-pressed="false">Jun</button>
+                <button type="button" aria-pressed="true">Jul</button><button type="button" aria-pressed="false">Aug</button><button type="button" aria-pressed="false">Sep</button><button type="button" aria-pressed="true">Oct</button><button type="button" aria-pressed="false">Nov</button><button type="button" aria-pressed="false">Dec</button>
+              </div>
+              <div class="gambol-toggle-grid" role="group" aria-label="On these days of the month">
+                <button type="button" aria-pressed="true">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">3</button><button type="button" aria-pressed="false">4</button><button type="button" aria-pressed="false">5</button><button type="button" aria-pressed="false">6</button><button type="button" aria-pressed="false">7</button>
+                <button type="button" aria-pressed="false">8</button><button type="button" aria-pressed="false">9</button><button type="button" aria-pressed="false">10</button><button type="button" aria-pressed="false">11</button><button type="button" aria-pressed="false">12</button><button type="button" aria-pressed="false">13</button><button type="button" aria-pressed="false">14</button>
+                <button type="button" aria-pressed="true">15</button><button type="button" aria-pressed="false">16</button><button type="button" aria-pressed="false">17</button><button type="button" aria-pressed="false">18</button><button type="button" aria-pressed="false">19</button><button type="button" aria-pressed="false">20</button><button type="button" aria-pressed="false">21</button>
+                <button type="button" aria-pressed="false">22</button><button type="button" aria-pressed="false">23</button><button type="button" aria-pressed="false">24</button><button type="button" aria-pressed="false">25</button><button type="button" aria-pressed="false">26</button><button type="button" aria-pressed="false">27</button><button type="button" aria-pressed="false">28</button>
+                <button type="button" aria-pressed="false">29</button><button type="button" aria-pressed="false">30</button><button type="button" aria-pressed="false">31</button><button type="button" aria-pressed="true" style="grid-column: span 2">Last</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Feedback --------------------------------------------------- -->
+        <section class="preview-section" id="feedback" aria-labelledby="feedback-title">
+          <h2 id="feedback-title">Feedback</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-wide">
+              <span class="preview-caption">Alerts: neutral, info, success, warning, danger; with title, actions and dismiss</span>
+              <div class="gambol-alert" role="status"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-info" /></svg><div class="gambol-alert-body">Loading the search index takes a minute.</div></div>
+              <div class="gambol-alert gambol-alert-info" role="status"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-info" /></svg><div class="gambol-alert-body"><span class="gambol-alert-title">Waiting for your passkey…</span>Follow the prompt from your browser or phone.</div></div>
+              <div class="gambol-alert gambol-alert-success" role="status"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-check" /></svg><div class="gambol-alert-body">Folder “Receipts” created.</div><button class="gambol-alert-dismiss" type="button" aria-label="Dismiss"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+              <div class="gambol-alert gambol-alert-warning" role="status"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-triangle-alert" /></svg><div class="gambol-alert-body"><span class="gambol-alert-title">Showing the first 50 results</span>Refine the search to see the rest. Links cannot be revoked before they expire; <a href="#feedback">read more</a>.</div></div>
+              <div class="gambol-alert gambol-alert-danger" role="alert"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-alert" /></svg><div class="gambol-alert-body"><span class="gambol-alert-title">The folder could not be loaded</span>The server did not respond.<div class="gambol-alert-actions"><button class="gambol-btn gambol-btn-sm" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg>Retry</button></div></div><button class="gambol-alert-dismiss" type="button" aria-label="Dismiss"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+            </div>
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">Banners: warning with two actions, info, danger, neutral</span>
+              <div class="gambol-banner gambol-banner-warning" role="region" aria-label="Time zone"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-globe" /></svg><span class="gambol-banner-text">This device is in Australia/Perth but your settings use Australia/Brisbane.</span><div class="gambol-banner-actions"><button class="gambol-btn gambol-btn-sm" type="button">Use Australia/Perth</button><button class="gambol-btn gambol-btn-sm gambol-btn-quiet" type="button">Keep</button></div></div>
+              <div class="gambol-banner gambol-banner-info" role="region" aria-label="Update"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-info" /></svg><span class="gambol-banner-text">A new version is available.</span><button class="gambol-alert-dismiss" type="button" aria-label="Dismiss"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+              <div class="gambol-banner gambol-banner-danger" role="region" aria-label="Offline"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-alert" /></svg><span class="gambol-banner-text">You are offline. Changes will sync when you reconnect.</span></div>
+              <div class="gambol-banner" role="region" aria-label="Maintenance"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-info" /></svg><span class="gambol-banner-text">Scheduled maintenance on Sunday at 2:00 am.</span></div>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Toast region with toasts: neutral with action, danger with dismiss</span>
+              <div class="preview-toast-stage">
+                <div class="gambol-toasts" role="status" aria-live="polite">
+                  <div class="gambol-toast"><span class="gambol-toast-text">3 items completed</span><button class="gambol-toast-action" type="button">Undo</button><button class="gambol-toast-dismiss" type="button" aria-label="Dismiss"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+                  <div class="gambol-toast gambol-toast-danger"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-alert" /></svg><span class="gambol-toast-text">File is larger than 100 MB</span><button class="gambol-toast-dismiss" type="button" aria-label="Dismiss"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Badges: subtle, solid, outline, count</span>
+              <div class="gambol-cluster">
+                <span class="gambol-badge">Neutral</span><span class="gambol-badge gambol-badge-accent">Accent</span><span class="gambol-badge gambol-badge-success">Claimed</span><span class="gambol-badge gambol-badge-warning">Pending</span><span class="gambol-badge gambol-badge-danger">Error</span><span class="gambol-badge gambol-badge-info"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg>Running</span>
+              </div>
+              <div class="gambol-cluster">
+                <span class="gambol-badge gambol-badge-solid">Shared</span><span class="gambol-badge gambol-badge-solid gambol-badge-accent">Accent</span><span class="gambol-badge gambol-badge-solid gambol-badge-success">Done</span><span class="gambol-badge gambol-badge-solid gambol-badge-warning">Soon</span><span class="gambol-badge gambol-badge-solid gambol-badge-danger">Overdue</span><span class="gambol-badge gambol-badge-solid gambol-badge-info">Info</span>
+              </div>
+              <div class="gambol-cluster">
+                <span class="gambol-badge gambol-badge-outline">Bucket: example</span>
+                <span class="gambol-badge gambol-badge-count">7</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-danger">12</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-warning">3</span><span class="gambol-badge gambol-badge-count gambol-badge-accent">128</span>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Status pill, live-status dots, spinner</span>
+              <div class="gambol-cluster"><span class="gambol-status-pill" role="status"><span class="gambol-status-pill-text">Saving…</span></span></div>
+              <div class="gambol-cluster">
+                <span class="gambol-row"><span class="gambol-live-dot" data-state="polling"></span>Polling</span>
+                <span class="gambol-row"><span class="gambol-live-dot" data-state="running"></span>Running</span>
+                <span class="gambol-row"><span class="gambol-live-dot" data-state="idle"></span>Idle</span>
+                <span class="gambol-row"><span class="gambol-live-dot" data-state="ok"></span>OK</span>
+                <span class="gambol-row"><span class="gambol-live-dot" data-state="error"></span>Error</span>
+              </div>
+              <div class="gambol-row" role="status"><span class="gambol-spinner" aria-hidden="true"></span>Loading…</div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Progress: determinate and indeterminate</span>
+              <div class="gambol-field"><label class="gambol-label" for="pr-1">Uploading report.pdf (2 of 5)… 64%</label><progress class="gambol-progress" id="pr-1" max="100" value="64">64%</progress></div>
+              <div class="gambol-field"><label class="gambol-label" for="pr-2">Preparing</label><progress class="gambol-progress" id="pr-2"></progress></div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Skeleton rows</span>
+              <div class="gambol-stack gambol-gap-sm" role="status" aria-label="Loading">
+                <div class="gambol-row"><span class="gambol-skeleton gambol-skeleton-circle"></span><span class="gambol-skeleton" style="width: 60%"></span></div>
+                <div class="gambol-row"><span class="gambol-skeleton gambol-skeleton-circle"></span><span class="gambol-skeleton" style="width: 45%"></span></div>
+                <div class="gambol-row"><span class="gambol-skeleton gambol-skeleton-circle"></span><span class="gambol-skeleton" style="width: 70%"></span></div>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Empty state</span>
+              <div class="gambol-empty">
+                <div class="gambol-empty-icon"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder-open" /></svg></div>
+                <h3 class="gambol-empty-title">This folder is empty</h3>
+                <p class="gambol-empty-text">Upload files or create a folder to get started.</p>
+                <button class="gambol-btn gambol-btn-primary" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg>Upload files</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Navigation ------------------------------------------------- -->
+        <section class="preview-section" id="navigation" aria-labelledby="navigation-title">
+          <h2 id="navigation-title">Navigation</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">App top bar: brand, title, actions, account</span>
+              <header class="gambol-topbar">
+                <a class="gambol-brand" href="#navigation" aria-label="Example"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><span class="gambol-hide-narrow">Example</span></a>
+                <span class="gambol-topbar-title">Files</span>
+                <div class="gambol-topbar-actions">
+                  <button class="gambol-btn gambol-btn-quiet gambol-btn-label-narrow gambol-hide-bar-narrow" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg><span class="gambol-visually-hidden">Upload files</span></button>
+                  <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-bar-narrow" type="button" aria-label="Share folder"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-share-2" /></svg></button>
+                  <a class="gambol-btn gambol-btn-quiet gambol-btn-label-narrow" href="#navigation" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg><span class="gambol-visually-hidden">Settings</span></a>
+                  <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-user" /></svg></span><span class="gambol-hide-narrow">alice</span></button>
+                </div>
+              </header>
+            </div>
+            <div class="preview-demo preview-demo-flush preview-canvas">
+              <span class="preview-caption">Side nav: sections, icons, counts, current, nested, dimmed, drop targets, footer</span>
+              <nav class="gambol-sidenav" aria-label="Projects">
+                <ul class="gambol-sidenav-section">
+                  <li><a class="gambol-sidenav-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span><span class="gambol-sidenav-count">4</span></a></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg><span>All projects</span><span class="gambol-sidenav-count">31</span></a></li>
+                </ul>
+                <div class="gambol-sidenav-section">
+                  <h3 class="gambol-section-label" id="sn-folders">Folders</h3>
+                  <ul aria-labelledby="sn-folders">
+                  <li><div class="gambol-sidenav-item"><button class="gambol-disclosure" type="button" aria-expanded="true" aria-label="Collapse Home"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-right" /></svg></button><a href="#navigation">Home</a><span class="gambol-sidenav-count">12</span></div></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" style="--gambol-depth: 1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Garden</span><span class="gambol-sidenav-count">5</span></a></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" style="--gambol-depth: 1" data-drop="inside"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Renovation (drop inside)</span></a></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" style="--gambol-depth: 1" data-drop="before"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Car (drop before)</span></a></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" style="--gambol-depth: 2" data-drop="after"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Service (drop after)</span></a></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" data-state="dimmed"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-pause" /></svg><span>Someday (on hold)</span></a></li>
+                  <li><a class="gambol-sidenav-item" href="#navigation" style="--gambol-tint: var(--color-category-5)"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-star" /></svg><span>Tinted icon</span></a></li>
+                  </ul>
+                </div>
+                <div class="gambol-sidenav-footer"><button class="gambol-btn gambol-btn-block" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>New</button></div>
+              </nav>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Icon rail: brand, current item, settings at the end</span>
+              <div style="display: flex; height: 26rem">
+                <nav class="gambol-rail" aria-label="Views rail">
+                  <a class="gambol-brand" href="#navigation" aria-label="Home"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle" /></svg></span></a>
+                  <a class="gambol-rail-item" href="#navigation" aria-label="Inbox" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg></a>
+                  <a class="gambol-rail-item" href="#navigation" aria-label="Projects"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg></a>
+                  <a class="gambol-rail-item" href="#navigation" aria-label="Flagged" style="--gambol-tint: var(--color-flag)"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></a>
+                  <a class="gambol-rail-item" href="#navigation" aria-label="Forecast"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar-days" /></svg></a>
+                  <div class="gambol-rail-end"><a class="gambol-rail-item" href="#navigation" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg></a></div>
+                </nav>
+                <div style="flex: 1; background: var(--color-surface)"></div>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Bottom tab bar (phones; hidden above 48rem)</span>
+              <div class="preview-phone" style="height: 9rem">
+                <nav class="gambol-tabbar" aria-label="Views">
+                  <a class="gambol-tabbar-item" href="#navigation" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span></a>
+                  <a class="gambol-tabbar-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg><span>Projects</span></a>
+                  <a class="gambol-tabbar-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg><span>Flagged</span></a>
+                  <a class="gambol-tabbar-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar-days" /></svg><span>Forecast</span></a>
+                  <button class="gambol-tabbar-item" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-menu" /></svg><span>More</span></button>
+                </nav>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Drawer (a modal dialog sliding from the start edge)</span>
+              <div class="preview-stage" style="height: 22rem; background: color-mix(in srgb, var(--color-backdrop) 50%, transparent)">
+                <dialog class="gambol-drawer" open aria-labelledby="drawer-title" style="margin: 0">
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="drawer-title">Projects</h2><button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Close sidebar"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+                  <div class="gambol-dialog-body">
+                    <nav class="gambol-sidenav" aria-label="Projects (drawer)">
+                      <ul class="gambol-sidenav-section">
+                        <li><a class="gambol-sidenav-item" href="#navigation" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span><span class="gambol-sidenav-count">4</span></a></li>
+                        <li><a class="gambol-sidenav-item" href="#navigation"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg><span>All projects</span></a></li>
+                      </ul>
+                    </nav>
+                  </div>
+                </dialog>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Breadcrumbs: wrapping, with a badge, current page</span>
+              <nav class="gambol-breadcrumbs" aria-label="Breadcrumb">
+                <ol>
+                  <li><a href="#navigation" aria-label="Home"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-house" /></svg></a></li>
+                  <li><a href="#navigation">Holidays</a><span class="gambol-badge">Shared by bob</span></li>
+                  <li><a href="#navigation">2026</a></li>
+                  <li><a href="#navigation">Tasmania road trip</a></li>
+                  <li><span aria-current="page">Photos</span></li>
+                </ol>
+              </nav>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Tabs (scroll sideways when they do not fit)</span>
+              <div class="gambol-tabs" role="tablist" aria-label="Admin">
+                <button class="gambol-tab" role="tab" type="button" aria-selected="true">Invites <span class="gambol-badge gambol-badge-count">2</span></button>
+                <button class="gambol-tab" role="tab" type="button" aria-selected="false" tabindex="-1">Search index</button>
+                <button class="gambol-tab" role="tab" type="button" aria-selected="false" tabindex="-1">Users</button>
+                <button class="gambol-tab" role="tab" type="button" aria-selected="false" tabindex="-1">Connected apps</button>
+                <button class="gambol-tab" role="tab" type="button" aria-selected="false" tabindex="-1" aria-disabled="true">Audit log</button>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Pagination and “Load more”</span>
+              <nav class="gambol-pagination" aria-label="Pages">
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Previous page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-left" /></svg></button>
+                <button class="gambol-btn gambol-btn-quiet" type="button">1</button>
+                <button class="gambol-btn gambol-btn-quiet" type="button" aria-current="page">2</button>
+                <button class="gambol-btn gambol-btn-quiet" type="button">3</button>
+                <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Next page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-right" /></svg></button>
+              </nav>
+              <div class="gambol-load-more"><button class="gambol-btn" type="button">Load more folders</button><span>Showing 100 of 240</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overlays --------------------------------------------------- -->
+        <section class="preview-section" id="overlays" aria-labelledby="overlays-title">
+          <h2 id="overlays-title">Overlays</h2>
+          <p class="gambol-muted">Dialogs below are shown open in place (non-modal) so they can be inspected. In an app, open them with <code>showModal()</code>; below 48rem they become bottom sheets.</p>
+          <div class="preview-demos">
+            <div class="preview-demo preview-canvas">
+              <span class="preview-caption">Dialog: header with close, body, footer</span>
+              <div class="preview-stage">
+                <dialog class="gambol-dialog" open aria-labelledby="dlg-1">
+                  <span class="gambol-sheet-handle"></span>
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="dlg-1">New folder</h2><button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Close"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+                  <div class="gambol-dialog-body">
+                    <div class="gambol-field"><label class="gambol-label" for="dlg-1-name">Name</label><input class="gambol-input" id="dlg-1-name" type="text" value="Receipts" /></div>
+                  </div>
+                  <div class="gambol-dialog-footer"><button class="gambol-btn" type="button">Cancel</button><button class="gambol-btn gambol-btn-primary" type="button">Create</button></div>
+                </dialog>
+              </div>
+            </div>
+            <div class="preview-demo preview-canvas">
+              <span class="preview-caption">Destructive confirmation (role alertdialog)</span>
+              <div class="preview-stage">
+                <dialog class="gambol-dialog" role="alertdialog" open aria-labelledby="dlg-2" aria-describedby="dlg-2-desc">
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="dlg-2">Delete “report.pdf”?</h2></div>
+                  <div class="gambol-dialog-body"><p id="dlg-2-desc">The file is deleted for everyone it is shared with. This cannot be undone.</p></div>
+                  <div class="gambol-dialog-footer"><button class="gambol-btn" type="button">Cancel</button><button class="gambol-btn gambol-btn-danger" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-trash-2" /></svg>Delete</button></div>
+                </dialog>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-wide preview-canvas">
+              <span class="preview-caption">Wide dialog with a scrolling list; keyboard shortcut sheet</span>
+              <div class="preview-stage">
+                <dialog class="gambol-dialog gambol-dialog-wide" open aria-labelledby="dlg-3">
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="dlg-3">Keyboard shortcuts</h2><button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Close"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></div>
+                  <div class="gambol-dialog-body">
+                    <div class="gambol-shortcuts">
+                      <section class="gambol-shortcuts-group" aria-labelledby="sc-g">
+                        <h3 class="gambol-section-label" id="sc-g">Global</h3>
+                        <dl>
+                          <div><dt>Quick entry</dt><dd><kbd>C</kbd></dd></div>
+                          <div><dt>Quick open</dt><dd><kbd>O</kbd></dd></div>
+                          <div><dt>Undo</dt><dd><kbd><kbd>⌘</kbd><kbd>Z</kbd></kbd></dd></div>
+                          <div><dt>Toggle inspector</dt><dd><kbd><kbd>⇧</kbd><kbd>I</kbd></kbd></dd></div>
+                        </dl>
+                      </section>
+                      <section class="gambol-shortcuts-group" aria-labelledby="sc-o">
+                        <h3 class="gambol-section-label" id="sc-o">Outline</h3>
+                        <dl>
+                          <div><dt>New row after</dt><dd><kbd>Enter</kbd></dd></div>
+                          <div><dt>Indent</dt><dd><kbd>Tab</kbd></dd></div>
+                          <div><dt>Outdent</dt><dd><kbd><kbd>⇧</kbd><kbd>Tab</kbd></kbd></dd></div>
+                          <div><dt>Complete</dt><dd><kbd class="gambol-kbd">Space</kbd></dd></div>
+                        </dl>
+                      </section>
+                    </div>
+                  </div>
+                </dialog>
+              </div>
+            </div>
+            <div class="preview-demo preview-canvas preview-demo-flush">
+              <span class="preview-caption">Full-screen-on-phone dialog (a normal dialog on wide screens)</span>
+              <div class="preview-stage" style="padding: var(--space-4)">
+                <dialog class="gambol-dialog gambol-dialog-full" open aria-labelledby="dlg-4">
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="dlg-4">Quick entry</h2><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-flag" type="button" aria-pressed="false" aria-label="Flag"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button></div>
+                  <div class="gambol-dialog-body">
+                    <input class="gambol-input" type="text" aria-label="Title" placeholder="New action" />
+                    <div class="gambol-cluster"><span class="gambol-chip"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Garden</span><button class="gambol-chip-remove" type="button" aria-label="Clear project"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span><span class="gambol-chip gambol-chip-accent"><span>outside</span><button class="gambol-chip-remove" type="button" aria-label="Remove tag outside"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span></div>
+                  </div>
+                  <div class="gambol-dialog-footer"><button class="gambol-btn" type="button">Cancel</button><button class="gambol-btn gambol-btn-primary" type="button">Save</button></div>
+                </dialog>
+              </div>
+            </div>
+            <div class="preview-demo preview-canvas preview-demo-flush">
+              <span class="preview-caption">Bottom sheet with grab handle</span>
+              <div class="preview-stage" style="height: 18rem; display: flex; background: color-mix(in srgb, var(--color-backdrop) 50%, transparent)">
+                <dialog class="gambol-sheet" open aria-labelledby="sheet-1" style="margin: auto auto 0">
+                  <span class="gambol-sheet-handle"></span>
+                  <div class="gambol-dialog-header"><h2 class="gambol-dialog-title" id="sheet-1">All views</h2></div>
+                  <div class="gambol-dialog-body">
+                    <ul class="gambol-menu" role="menu" aria-label="More">
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg><span>New view</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-keyboard" /></svg><span>Keyboard shortcuts</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-log-out" /></svg><span>Sign out</span></button></li>
+                    </ul>
+                  </div>
+                </dialog>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Menu in a popover (end-aligned): icons, kbd hints, checkable item, section label, separator, disabled, danger</span>
+              <div class="preview-stage preview-popover-stage" style="min-height: 25rem; display: flex; justify-content: flex-end; align-items: flex-start">
+                <div class="gambol-anchor">
+                  <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Row actions" aria-haspopup="menu" aria-expanded="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button>
+                  <div class="gambol-popover gambol-popover-end">
+                    <span class="gambol-sheet-handle"></span>
+                    <ul class="gambol-menu" role="menu" aria-label="Row actions">
+                      <li class="gambol-menu-label" role="presentation">File</li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-download" /></svg><span>Download</span><kbd>D</kbd></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-share-2" /></svg><span>Share</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button" aria-disabled="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg><span>Move</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitemcheckbox" type="button" aria-checked="true"><svg class="gambol-icon gambol-menu-check" aria-hidden="true"><use href="#lucide-check" /></svg><span>Keep sorted</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitemcheckbox" type="button" aria-checked="false"><svg class="gambol-icon gambol-menu-check" aria-hidden="true"><use href="#lucide-check" /></svg><span>Preserve hierarchy</span></button></li>
+                      <li role="separator" class="gambol-menu-separator"></li>
+                      <li role="none"><button class="gambol-menu-item gambol-menu-item-danger" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-trash-2" /></svg><span>Delete</span><kbd><kbd>⌘</kbd><kbd>⌫</kbd></kbd></button></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Popover opening upward from the start edge; wide popover for a small form</span>
+              <div class="preview-stage" style="min-height: 25rem; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4)">
+                <div class="gambol-anchor">
+                  <button class="gambol-btn" type="button" aria-haspopup="dialog" aria-expanded="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sliders-horizontal" /></svg>View</button>
+                  <div class="gambol-popover gambol-popover-wide" role="dialog" aria-label="View options">
+                    <span class="gambol-sheet-handle"></span>
+                    <fieldset class="gambol-fieldset">
+                      <legend>Show</legend>
+                      <label class="gambol-check"><input class="gambol-radio" type="radio" name="vo" checked />Available</label>
+                      <label class="gambol-check"><input class="gambol-radio" type="radio" name="vo" />Remaining</label>
+                    </fieldset>
+                  </div>
+                </div>
+                <div class="gambol-anchor">
+                  <button class="gambol-btn" type="button" aria-haspopup="menu" aria-expanded="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>New</button>
+                  <div class="gambol-popover gambol-popover-up">
+                    <span class="gambol-sheet-handle"></span>
+                    <ul class="gambol-menu" role="menu" aria-label="New">
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Parallel project</span></button></li>
+                      <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg><span>Folder</span></button></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Tooltips: shown on hover and focus after a delay (forced open here with data-state)</span>
+              <div class="gambol-cluster" style="padding-block: var(--space-8) var(--space-8)">
+                <span class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="Undo" aria-describedby="tt-1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-undo-2" /></svg></button><span class="gambol-tooltip" role="tooltip" id="tt-1" data-state="open">Undo <kbd>⌘Z</kbd></span></span>
+                <span class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="Redo" aria-describedby="tt-2"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-redo-2" /></svg></button><span class="gambol-tooltip gambol-tooltip-below" role="tooltip" id="tt-2" data-state="open">Redo</span></span>
+                <span class="gambol-anchor"><button class="gambol-btn" type="button" aria-describedby="tt-3">Hover or focus me</button><span class="gambol-tooltip" role="tooltip" id="tt-3">Appears after a short delay</span></span>
+                <span class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="More actions" aria-describedby="tt-4"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button><span class="gambol-tooltip gambol-tooltip-below gambol-tooltip-end" role="tooltip" id="tt-4" data-state="open">More actions</span></span>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-wide preview-canvas">
+              <span class="preview-caption">Command palette / quick open</span>
+              <div class="preview-stage">
+                <dialog class="gambol-dialog gambol-command" open aria-label="Quick open" style="margin-block-start: 0">
+                  <div class="gambol-command-search">
+                    <svg class="gambol-icon" aria-hidden="true"><use href="#lucide-search" /></svg>
+                    <input type="search" role="combobox" aria-expanded="true" aria-controls="qo-list" aria-activedescendant="qo-1" value="gar" aria-label="Search" />
+                    <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Close"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button>
+                  </div>
+                  <ul class="gambol-listbox" role="listbox" id="qo-list" aria-label="Results">
+                    <li class="gambol-option" role="option" id="qo-1" aria-selected="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span><mark>Gar</mark>den</span><span class="gambol-option-meta">Project</span></li>
+                    <li class="gambol-option" role="option" id="qo-2" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg><span><mark>Gar</mark>age sale</span><span class="gambol-option-meta">Folder</span></li>
+                    <li class="gambol-option" role="option" id="qo-3" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-tag" /></svg><span>out<mark>gar</mark>den</span><span class="gambol-option-meta">Tag</span></li>
+                    <li class="gambol-option" role="option" id="qo-4" aria-selected="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-star" /></svg><span>Weekly <mark>gar</mark>dening</span><span class="gambol-option-meta">View</span></li>
+                  </ul>
+                  <div class="gambol-dialog-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</span></div>
+                </dialog>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data display ----------------------------------------------- -->
+        <section class="preview-section" id="data" aria-labelledby="data-title">
+          <h2 id="data-title">Data display</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-canvas">
+              <span class="preview-caption">Cards: raised with header, body and footer; flat</span>
+              <article class="gambol-card" aria-labelledby="card-1">
+                <div class="gambol-card-header"><h3 class="gambol-card-title" id="card-1">Sync keys</h3><button class="gambol-btn gambol-btn-sm" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>New key</button><p>Use these to sync a folder from another device.</p></div>
+                <div class="gambol-card-body"><p>No keys yet.</p></div>
+                <div class="gambol-card-footer"><button class="gambol-btn" type="button">Cancel</button><button class="gambol-btn gambol-btn-primary" type="button">Save</button></div>
+              </article>
+              <div class="gambol-card gambol-card-flat"><div class="gambol-card-body"><p>A flat card sits on the page with a border only.</p></div></div>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Panels with uppercase section labels; key-value list</span>
+              <section class="gambol-panel" aria-labelledby="panel-1">
+                <div class="gambol-panel-header"><h3 class="gambol-section-label" id="panel-1">Last import</h3><button class="gambol-btn gambol-btn-quiet gambol-btn-sm" type="button">Details</button></div>
+                <dl class="gambol-kv">
+                  <dt>Started</dt><dd>14 December 2026, 9:02 pm</dd>
+                  <dt>Actions</dt><dd class="gambol-num">1,204</dd>
+                  <dt>Endpoint</dt><dd><code>https://s3.ap-southeast-2.amazonaws.com</code></dd>
+                </dl>
+              </section>
+              <section class="gambol-panel" aria-labelledby="panel-2">
+                <h3 class="gambol-section-label" id="panel-2">Labels</h3>
+                <div class="gambol-cluster gambol-gap-sm"><span class="gambol-chip gambol-chip-accent"><span>home</span></span><span class="gambol-chip gambol-chip-accent"><span>calls</span></span></div>
+              </section>
+            </div>
+            <div class="preview-demo preview-demo-wide">
+              <span class="preview-caption">Table: sticky header, sortable columns, numbers, selected row, responsive collapse (secondary columns become muted lines below 48rem)</span>
+              <div class="gambol-table-wrap" style="max-height: 16rem">
+                <table class="gambol-table" aria-label="Users">
+                  <thead>
+                    <tr>
+                      <th scope="col" aria-sort="ascending"><button class="gambol-table-sort" type="button">Username</button></th>
+                      <th scope="col" class="gambol-hide-narrow" aria-sort="none"><button class="gambol-table-sort" type="button">Prefix</button></th>
+                      <th scope="col" class="gambol-hide-narrow">Status</th>
+                      <th scope="col" class="gambol-num" aria-sort="descending"><button class="gambol-table-sort" type="button">Used</button></th>
+                      <th scope="col"><span class="gambol-visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>alice<div class="gambol-hide-wide gambol-muted"><small>users/alice/ · Admin</small></div></td>
+                      <td class="gambol-hide-narrow"><code>users/alice/</code></td>
+                      <td class="gambol-hide-narrow"><span class="gambol-badge gambol-badge-success">Admin</span></td>
+                      <td class="gambol-num">12.4 GB</td>
+                      <td><button class="gambol-btn gambol-btn-sm" type="button" aria-label="Rebuild index"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-refresh-cw" /></svg><span class="gambol-hide-narrow">Rebuild index</span></button></td>
+                    </tr>
+                    <tr aria-selected="true">
+                      <td>bob<div class="gambol-hide-wide gambol-muted"><small>users/bob/ · Pending</small></div></td>
+                      <td class="gambol-hide-narrow"><code>users/bob/</code></td>
+                      <td class="gambol-hide-narrow"><span class="gambol-badge gambol-badge-warning">Pending</span></td>
+                      <td class="gambol-num">803 MB</td>
+                      <td><button class="gambol-btn gambol-btn-sm gambol-btn-danger-quiet" type="button" aria-label="Remove bob"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-trash-2" /></svg></button></td>
+                    </tr>
+                    <tr>
+                      <td>carol<div class="gambol-hide-wide gambol-muted"><small>users/carol/ · Expired</small></div></td>
+                      <td class="gambol-hide-narrow"><code>users/carol/</code></td>
+                      <td class="gambol-hide-narrow"><span class="gambol-badge">Expired</span></td>
+                      <td class="gambol-num">0 B</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="gambol-table-wrap">
+                <table class="gambol-table gambol-table-compact" aria-label="Search index scans">
+                  <thead><tr><th scope="col">Space</th><th scope="col">State</th><th scope="col" class="gambol-num">Files</th></tr></thead>
+                  <tbody>
+                    <tr><td>alice</td><td><span class="gambol-row"><span class="gambol-live-dot" data-state="running"></span>Running</span></td><td class="gambol-num">4,120</td></tr>
+                    <tr><td>bob</td><td><span class="gambol-row"><span class="gambol-live-dot" data-state="idle"></span>Idle</span></td><td class="gambol-num">88</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">List rows: folders, files with file-type tile and thumbnail, selected, link rows, shared mount row (badge, no actions), trailing actions</span>
+              <ul class="gambol-list" aria-label="Files">
+                <li class="gambol-list-item gambol-list-item-link">
+                  <span class="gambol-list-lead"><span class="gambol-file-tile" style="--gambol-tint: var(--color-category-2)"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg></span></span>
+                  <div class="gambol-list-body"><a class="gambol-list-title" href="#data">Holidays</a><span class="gambol-list-meta"><span class="gambol-badge gambol-badge-solid">Shared</span>Modified 2 days ago</span></div>
+                  <div class="gambol-list-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Actions for Holidays"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button></div>
+                </li>
+                <li class="gambol-list-item gambol-list-item-link">
+                  <span class="gambol-list-lead"><span class="gambol-file-tile"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span></span>
+                  <div class="gambol-list-body"><a class="gambol-list-title" href="#data">Family photos</a><span class="gambol-list-meta"><span class="gambol-badge">Shared by bob</span></span></div>
+                </li>
+                <li class="gambol-list-item gambol-list-item-link" aria-current="true">
+                  <span class="gambol-list-lead"><span class="gambol-file-tile" style="--gambol-tint: var(--color-category-1)"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-file-text" /></svg></span></span>
+                  <div class="gambol-list-body"><a class="gambol-list-title" href="#data">Tax return 2025–26 with a very long name that truncates.pdf</a><span class="gambol-list-meta">PDF document</span></div>
+                  <span class="gambol-list-trail">1.2 MB</span>
+                  <div class="gambol-list-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Actions for Tax return"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button></div>
+                </li>
+                <li class="gambol-list-item">
+                  <span class="gambol-list-lead"><img class="gambol-thumb" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2385a9a5'/%3E%3Ccircle cx='28' cy='12' r='5' fill='%23f0c75e'/%3E%3Cpath d='M0 34 14 20l10 10 6-6 10 10v6H0z' fill='%234d6f6a'/%3E%3C/svg%3E" /></span>
+                  <div class="gambol-list-body"><span class="gambol-list-title">beach.jpg</span><span class="gambol-list-meta">JPEG image · 4032 × 3024</span></div>
+                  <span class="gambol-list-trail">3.8 MB</span>
+                  <div class="gambol-list-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Download beach.jpg"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-download" /></svg></button><button class="gambol-btn gambol-btn-danger-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Delete beach.jpg"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-trash-2" /></svg></button></div>
+                </li>
+              </ul>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Search results: title with match, path, snippet, match badges</span>
+              <div>
+                <article class="gambol-result">
+                  <a class="gambol-result-title" href="#data"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-file-text" /></svg><span><mark>Invoice</mark>-2026-11.pdf</span></a>
+                  <span class="gambol-result-path">Home / Business / Invoices</span>
+                  <p class="gambol-result-snippet">…amount due on this <mark>invoice</mark> is $420.00, payable within 14 days. Thank you for your business; please quote the <mark>invoice</mark> number…</p>
+                  <div class="gambol-result-badges"><span class="gambol-badge">Name match</span><span class="gambol-badge">Content match</span></div>
+                </article>
+                <article class="gambol-result">
+                  <a class="gambol-result-title" href="#data"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-folder" /></svg><span><mark>Invoice</mark>s</span></a>
+                  <span class="gambol-result-path">Shared by bob / Accounts</span>
+                  <div class="gambol-result-badges"><span class="gambol-badge">Folder</span><span class="gambol-badge gambol-badge-accent">Shared by bob</span></div>
+                </article>
+              </div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Code block with copy button; one-time secret panel</span>
+              <div class="gambol-code-block">
+                <pre tabindex="0" aria-label="Sync configuration"><code>[remote]
+type = s3
+provider = Other
+endpoint = https://drive.example</code></pre>
+                <button class="gambol-btn gambol-btn-sm gambol-code-copy" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-copy" /></svg>Copy</button>
+              </div>
+              <section class="gambol-secret" aria-labelledby="secret-title">
+                <h3 id="secret-title" tabindex="-1">Laptop backup</h3>
+                <div class="gambol-alert gambol-alert-warning"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-triangle-alert" /></svg><div class="gambol-alert-body">Copy the secret now. It will not be shown again.</div></div>
+                <div class="gambol-secret-row"><span class="gambol-label">Access key ID</span><code>JD3K9QZ2M4</code><button class="gambol-btn" type="button" data-state="copied"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Copied</button></div>
+                <div class="gambol-secret-row"><span class="gambol-label">Secret access key</span><code>q9X2v7Lm0Pz4Rt8KbWc1YdHe6Nf3Sa5Ug</code><button class="gambol-btn" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-copy" /></svg>Copy</button></div>
+              </section>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Disclosure (details): closed, open, warning and danger tones</span>
+              <details class="gambol-details"><summary>Advanced</summary><div class="gambol-details-body"><p>Endpoint and region settings.</p></div></details>
+              <details class="gambol-details gambol-details-warning" open><summary><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-triangle-alert" /></svg>3 warnings</summary>
+                <div class="gambol-details-body"><p>2 tasks had dates in an unknown format.</p><p>1 attachment was larger than 100 MB.</p></div></details>
+              <details class="gambol-details gambol-details-danger"><summary><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle-alert" /></svg>1 error</summary><div class="gambol-details-body"><p>The import stopped at row 512.</p></div></details>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Stats: value over a muted label</span>
+              <dl class="gambol-stats">
+                <div><dt>Actions</dt><dd>1,204</dd></div>
+                <div><dt>Projects</dt><dd>38</dd></div>
+                <div><dt>Tags</dt><dd>21</dd></div>
+                <div><dt>Attachments</dt><dd>96</dd></div>
+              </dl>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Avatars, kbd, dividers</span>
+              <div class="gambol-cluster"><span class="gambol-avatar gambol-avatar-sm">al</span><span class="gambol-avatar">BO</span><span class="gambol-avatar gambol-avatar-lg">CW</span></div>
+              <p>Press <kbd class="gambol-kbd">?</kbd> for shortcuts.</p>
+              <hr class="gambol-divider" />
+              <div class="gambol-row"><span>Undo</span><span class="gambol-divider gambol-divider-vertical" role="separator" aria-orientation="vertical"></span><span>Redo</span></div>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Calendar month grid: today, selected, outside month, disabled (past), count tones</span>
+              <div class="gambol-row"><h3 class="gambol-push" style="margin-inline-start: 0; margin-inline-end: auto">December 2026</h3><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Previous month"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-left" /></svg></button><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" aria-label="Next month"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-right" /></svg></button></div>
+              <table class="gambol-calendar" role="grid" aria-label="December 2026">
+                <thead><tr><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th><th scope="col" abbr="Sunday">S</th></tr></thead>
+                <tbody>
+                  <tr><td class="gambol-calendar-day" role="gridcell" data-state="outside" aria-disabled="true"><span class="gambol-calendar-date">30</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">1</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">2</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">3</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">4</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">5</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">6</span></td></tr>
+                  <tr><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">7</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">8</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">9</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">10</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">11</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">12</span></td><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">13</span></td></tr>
+                  <tr><td class="gambol-calendar-day" role="gridcell" aria-disabled="true"><span class="gambol-calendar-date">14</span></td><td class="gambol-calendar-day" role="gridcell" aria-current="date" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">15</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-danger">3</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="true" tabindex="0"><span class="gambol-calendar-date">16</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-warning">2</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">17</span><span class="gambol-badge gambol-badge-count">1</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">18</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">19</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">20</span><span class="gambol-badge gambol-badge-count">4</span></td></tr>
+                  <tr><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">21</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">22</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">23</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">24</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">25</span><span class="gambol-badge gambol-badge-count">1</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">26</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">27</span></td></tr>
+                  <tr><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">28</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">29</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">30</span></td><td class="gambol-calendar-day" role="gridcell" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">31</span></td><td class="gambol-calendar-day" role="gridcell" data-state="outside" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">1</span></td><td class="gambol-calendar-day" role="gridcell" data-state="outside" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">2</span></td><td class="gambol-calendar-day" role="gridcell" data-state="outside" aria-selected="false" tabindex="-1"><span class="gambol-calendar-date">3</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="preview-demo">
+              <span class="preview-caption">Day strip: weekday, date, badge, pressed day (scrolls sideways)</span>
+              <nav class="gambol-daystrip" aria-label="Days">
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Past</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-danger">5</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="true"><span class="gambol-daystrip-weekday">Tue</span><span class="gambol-daystrip-date">15</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-danger">3</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Wed</span><span class="gambol-daystrip-date">16</span><span class="gambol-badge gambol-badge-count gambol-badge-solid gambol-badge-warning">2</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Thu</span><span class="gambol-daystrip-date">17</span><span class="gambol-badge gambol-badge-count">1</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Fri</span><span class="gambol-daystrip-date">18</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Sat</span><span class="gambol-daystrip-date">19</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Sun</span><span class="gambol-daystrip-date">20</span><span class="gambol-badge gambol-badge-count">4</span></button>
+                <button class="gambol-daystrip-day" type="button" aria-pressed="false"><span class="gambol-daystrip-weekday">Future</span><span class="gambol-badge gambol-badge-count">18</span></button>
+              </nav>
+            </div>
+            <div class="preview-demo preview-canvas">
+              <span class="preview-caption">Consent card: app identity, capabilities, warning, deny and allow</span>
+              <article class="gambol-card gambol-consent" aria-labelledby="consent-title">
+                <div class="gambol-card-body">
+                  <div class="gambol-consent-app"><span class="gambol-avatar gambol-avatar-lg"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span><div><h3 id="consent-title">Example client wants to access your account</h3><span class="gambol-muted"><small>Redirects to client.example · Signed in as alice</small></span></div></div>
+                  <p>It will be able to:</p>
+                  <ul class="gambol-consent-list">
+                    <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>List, search and read your files</span></li>
+                    <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>Upload new files and create folders</span></li>
+                    <li><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg><span>Move files between folders</span></li>
+                  </ul>
+                  <div class="gambol-alert gambol-alert-warning"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-triangle-alert" /></svg><div class="gambol-alert-body">The app named itself. Only allow apps you started connecting. It cannot delete files.</div></div>
+                  <div class="gambol-consent-actions"><button class="gambol-btn" type="button">Deny</button><button class="gambol-btn gambol-btn-primary" type="button">Allow</button></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Outline and tree ------------------------------------------- -->
+        <section class="preview-section" id="tree" aria-labelledby="tree-title">
+          <h2 id="tree-title">Outline and tree</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">Tree: sticky group header, nested rows, selection (focus adds a ring, not a darker fill), editing, meta lines, states, drop indicators, swipe reveal, reorder grip</span>
+              <section aria-labelledby="tg-home">
+                <div class="gambol-tree-group"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-tag" /></svg><h3 id="tg-home">Home</h3><button class="gambol-btn gambol-btn-quiet gambol-btn-sm" type="button">Add</button></div>
+                <div class="gambol-tree" role="tree" aria-multiselectable="true" aria-labelledby="tg-home">
+                <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-expanded="true" aria-selected="false" tabindex="-1" style="--gambol-depth: 0">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-disclosure" type="button" tabindex="-1" aria-label="Collapse"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-right" /></svg></button>
+                    <button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="false" data-state="available" aria-label="Complete Renovation" tabindex="-1"></button>
+                    <div class="gambol-tree-body">
+                      <span class="gambol-tree-title gambol-tree-title-strong">Renovation</span>
+                      <span class="gambol-tree-meta"><span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-list-checks" /></svg>4 remaining</span></span>
+                    </div>
+                    <div class="gambol-tree-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" tabindex="-1" aria-label="Row actions"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="true" tabindex="0" style="--gambol-depth: 1">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body">
+                      <span class="gambol-tree-title">Book the electrician (selected; Tab here to see the focus ring)</span>
+                      <span class="gambol-tree-meta"><span class="gambol-truncate">Renovation</span><span class="gambol-chip gambol-chip-accent"><span>calls</span><button class="gambol-chip-remove" type="button" tabindex="-1" aria-label="Remove tag calls"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span><span class="gambol-date-chip gambol-date-chip-overdue"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Yesterday</span><span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-sticky-note" /></svg></span><span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-paperclip" /></svg>2</span></span>
+                    </div>
+                    <div class="gambol-tree-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm gambol-btn-flag" type="button" tabindex="-1" aria-pressed="true" aria-label="Flagged"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" tabindex="-1" aria-label="Row actions"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="true" tabindex="-1" style="--gambol-depth: 1">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="due-soon" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body">
+                      <span class="gambol-tree-title">Choose tiles (also selected)</span>
+                      <span class="gambol-tree-meta"><span class="gambol-date-chip gambol-date-chip-soon"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Tomorrow 5:00 pm</span></span>
+                    </div>
+                    <div class="gambol-tree-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm gambol-btn-flag" type="button" tabindex="-1" aria-pressed="false" aria-label="Flag"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="next" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><input class="gambol-tree-title-input" type="text" value="Measure the bathroom (editing)" aria-label="Title" /></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1" data-state="completed">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="true" data-state="completed" aria-label="Completed" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Get three quotes (completed, kept until clean up)</span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1" data-state="completed leaving">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="true" data-state="completed" aria-label="Completed" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Order skip bin (leaving)</span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1" data-state="blocked">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="blocked" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Paint (blocked)</span><span class="gambol-tree-meta"><span class="gambol-date-chip gambol-date-chip-deferred"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar" /></svg>Deferred until 2 Jan</span></span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1" data-state="dimmed">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="repeating" aria-label="Complete" tabindex="-1"><span class="gambol-mark-badge"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-repeat" /></svg></span></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Clean gutters (dimmed, repeating)</span><span class="gambol-tree-meta"><span class="gambol-date-chip gambol-date-chip-implied"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Sat 21 Dec</span><span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-repeat" /></svg></span></span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1" data-drop="before">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="flagged" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Drop indicator before this row</span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="2" aria-selected="false" tabindex="-1" style="--gambol-depth: 1" data-drop="inside">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="available" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Drop inside this row</span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="3" aria-selected="false" tabindex="-1" style="--gambol-depth: 2" data-drop="after">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="dropped" aria-label="Dropped" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Drop indicator after this row (dropped)</span></div>
+                  </div>
+                </div>
+                </div>
+              </section>
+              <section aria-labelledby="tg-swipe">
+                <div class="gambol-tree-group"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar" /></svg><h3 id="tg-swipe">Reorder mode and swipe</h3></div>
+                <div class="gambol-tree" role="tree" aria-multiselectable="true" aria-labelledby="tg-swipe">
+                <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Drag me by the grip</span></div>
+                    <div class="gambol-tree-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm gambol-tree-grip" type="button" tabindex="-1" aria-label="Reorder"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-grip-vertical" /></svg></button></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1" data-state="swiping" style="--gambol-swipe: -8rem">
+                  <div class="gambol-tree-swipe" aria-hidden="true">
+                    <div class="gambol-tree-swipe-lead"><button type="button" tabindex="-1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Complete</button></div>
+                    <div class="gambol-tree-swipe-trail"><button class="gambol-tree-swipe-flag" type="button" tabindex="-1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg>Flag</button><button class="gambol-tree-swipe-delete" type="button" tabindex="-1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-trash-2" /></svg>Delete</button></div>
+                  </div>
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Swiped left: flag and delete revealed</span></div>
+                  </div>
+                </div>
+                <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1" data-state="swiping" style="--gambol-swipe: 6rem">
+                  <div class="gambol-tree-swipe" aria-hidden="true">
+                    <div class="gambol-tree-swipe-lead"><button type="button" tabindex="-1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Complete</button></div>
+                  </div>
+                  <div class="gambol-tree-content">
+                    <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" aria-label="Complete" tabindex="-1"></button>
+                    <div class="gambol-tree-body"><span class="gambol-tree-title">Swiped right: complete revealed</span></div>
+                  </div>
+                </div>
+              </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- Status mark ------------------------------------------------ -->
+        <section class="preview-section" id="mark" aria-labelledby="mark-title">
+          <h2 id="mark-title">Status mark</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-wide">
+              <span class="preview-caption">Circle (actions) and square (projects and containers), every state, with a corner badge</span>
+              <div class="gambol-cluster gambol-gap-lg">
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="available" aria-label="Available"></button><small>available</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="next" aria-label="Next"></button><small>next</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="blocked" aria-label="Blocked"></button><small>blocked</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="repeating" aria-label="Repeating"></button><small>repeating</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Overdue"></button><small>overdue</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="due-soon" aria-label="Due soon"></button><small>due-soon</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="flagged" aria-label="Flagged"></button><small>flagged</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="true" data-state="completed" aria-label="Completed"></button><small>completed</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="true" data-state="dropped" aria-label="Dropped"></button><small>dropped</small></span>
+                <span class="preview-swatch"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Overdue, repeats"><span class="gambol-mark-badge"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-repeat" /></svg></span></button><small>with badge</small></span>
+              </div>
+              <div class="gambol-cluster gambol-gap-lg">
+                <span class="preview-swatch"><button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="false" data-state="available" aria-label="Project available"></button><small>available</small></span>
+                <span class="preview-swatch"><button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="false" data-state="blocked" aria-label="Project on hold"></button><small>blocked</small></span>
+                <span class="preview-swatch"><button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Project overdue"></button><small>overdue</small></span>
+                <span class="preview-swatch"><button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="true" data-state="completed" aria-label="Project completed"></button><small>completed</small></span>
+                <span class="preview-swatch"><button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="true" data-state="dropped" aria-label="Project dropped"></button><small>dropped</small></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Date chip -------------------------------------------------- -->
+        <section class="preview-section" id="date-chip" aria-labelledby="date-chip-title">
+          <h2 id="date-chip-title">Date chip</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-wide">
+              <span class="preview-caption">Neutral, due soon, overdue, deferred, implied (inherited)</span>
+              <div class="gambol-cluster">
+                <span class="gambol-date-chip"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Fri 9 Jan</span>
+                <span class="gambol-date-chip gambol-date-chip-soon"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Today 5:00 pm</span>
+                <span class="gambol-date-chip gambol-date-chip-overdue"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>3 days ago</span>
+                <span class="gambol-date-chip gambol-date-chip-deferred"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar" /></svg>Deferred until 2 Jan</span>
+                <span class="gambol-date-chip gambol-date-chip-implied"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Fri 9 Jan</span>
+                <span class="gambol-date-chip gambol-date-chip-overdue gambol-date-chip-implied"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Yesterday</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inspector -------------------------------------------------- -->
+        <section class="preview-section" id="inspector" aria-labelledby="inspector-title">
+          <h2 id="inspector-title">Inspector</h2>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Single item</span>
+              <aside class="gambol-inspector" aria-label="Inspector">
+                <div class="gambol-inspector-header">
+                  <span class="gambol-section-label">Action</span>
+                  <textarea class="gambol-inspector-title" rows="1" aria-label="Title">Book the electrician</textarea>
+                </div>
+                <section class="gambol-panel" aria-labelledby="in-status">
+                  <h3 class="gambol-section-label" id="in-status">Status</h3>
+                  <div class="gambol-cluster">
+                    <div class="gambol-segmented" role="group" aria-label="Status"><button type="button" aria-pressed="true">Active</button><button type="button" aria-pressed="false">Completed</button><button type="button" aria-pressed="false">Dropped</button></div>
+                    <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-flag" type="button" aria-pressed="true" aria-label="Flagged"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button>
+                  </div>
+                </section>
+                <section class="gambol-panel" aria-labelledby="in-dates">
+                  <h3 class="gambol-section-label" id="in-dates">Dates</h3>
+                  <div class="gambol-field-row"><label class="gambol-field-row-label" for="in-due">Due</label><div class="gambol-field"><input class="gambol-input" id="in-due" type="text" value="yesterday 5pm" /><output class="gambol-parse" data-state="ok" for="in-due">Mon 14 Dec 2026, 5:00 pm</output></div></div>
+                  <div class="gambol-field-row"><label class="gambol-field-row-label" for="in-defer">Defer</label><input class="gambol-input" id="in-defer" type="text" placeholder="None" /></div>
+                  <div class="gambol-field-row"><span class="gambol-field-row-label">Added</span><span class="gambol-field-row-value">3 Dec 2026</span></div>
+                </section>
+                <section class="gambol-panel" aria-labelledby="in-tags">
+                  <h3 class="gambol-section-label" id="in-tags">Tags</h3>
+                  <div class="gambol-cluster gambol-gap-sm"><span class="gambol-chip gambol-chip-accent"><span>calls</span><button class="gambol-chip-remove" type="button" aria-label="Remove tag calls"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span></div>
+                  <input class="gambol-input" type="text" placeholder="Add tag" aria-label="Add tag" />
+                </section>
+              </aside>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Several items selected: mixed values</span>
+              <aside class="gambol-inspector" aria-label="Inspector (multiple)">
+                <div class="gambol-inspector-header"><h2>3 items selected</h2></div>
+                <div class="gambol-panel">
+                  <h3 class="gambol-section-label">Status</h3>
+                  <div class="gambol-cluster">
+                    <div class="gambol-segmented" role="group" aria-label="Status"><button type="button" aria-pressed="false">Active</button><button type="button" aria-pressed="false">Completed</button><button type="button" aria-pressed="false">Dropped</button></div>
+                    <button class="gambol-btn gambol-btn-quiet gambol-btn-flag" type="button" aria-pressed="mixed"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg>Multiple values</button>
+                  </div>
+                </div>
+                <div class="gambol-panel">
+                  <h3 class="gambol-section-label">Tags</h3>
+                  <div class="gambol-cluster gambol-gap-sm"><span class="gambol-chip gambol-chip-accent"><span>calls</span><button class="gambol-chip-remove" type="button" aria-label="Remove calls from all"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span><span class="gambol-chip gambol-chip-partial"><span>errands</span><button class="gambol-chip-remove" type="button" aria-label="Remove errands from all"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span></div>
+                  <div class="gambol-field-row"><label class="gambol-field-row-label" for="mi-due">Due</label><input class="gambol-input" id="mi-due" type="text" placeholder="Multiple values" /></div>
+                </div>
+              </aside>
+            </div>
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">No selection</span>
+              <aside class="gambol-inspector" aria-label="Inspector (empty)" style="min-height: 12rem"><p class="gambol-inspector-empty">No selection</p></aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layouts ---------------------------------------------------- -->
+        <section class="preview-section" id="layouts" aria-labelledby="layouts-title">
+          <h2 id="layouts-title">Layouts</h2>
+          <p class="gambol-muted">Each frame is a scaled-down screen. Narrow this window below 48rem to see the phone forms.</p>
+          <div class="preview-demos">
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">App shell with a top bar only; table page with page header</span>
+              <div class="preview-frame">
+                <div class="gambol-shell">
+                  <header class="gambol-topbar">
+                    <a class="gambol-brand" href="#layouts"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span>Example</a>
+                    <div class="gambol-topbar-actions">
+                      <a class="gambol-btn gambol-btn-quiet gambol-btn-icon" href="#layouts" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg></a>
+                      <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-user" /></svg></span><span class="gambol-hide-narrow">alice</span></button>
+                    </div>
+                  </header>
+                  <div class="gambol-shell-main">
+                    <div class="gambol-page">
+                      <div class="gambol-page-header">
+                        <h1 class="gambol-page-title">Users</h1>
+                        <div class="gambol-page-actions">
+                          <span class="gambol-status-pill" role="status"><span class="gambol-status-pill-text">Saving…</span></span>
+                          <button class="gambol-btn gambol-btn-primary" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>Invite</button>
+                          <div class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button><div class="gambol-popover gambol-popover-end" hidden><ul class="gambol-menu" role="menu" aria-label="More"><li role="none"><button class="gambol-menu-item" role="menuitem" type="button">Export</button></li></ul></div></div>
+                        </div>
+                        <p>Invite people and manage their storage.</p>
+                      </div>
+                      <div class="gambol-table-wrap">
+                        <table class="gambol-table" aria-label="Users (layout)">
+                          <thead><tr><th scope="col">Username</th><th scope="col" class="gambol-hide-narrow">Prefix</th><th scope="col" class="gambol-num">Used</th></tr></thead>
+                          <tbody>
+                            <tr><td>alice<div class="gambol-hide-wide gambol-muted"><small>users/alice/</small></div></td><td class="gambol-hide-narrow"><code>users/alice/</code></td><td class="gambol-num">12.4 GB</td></tr>
+                            <tr><td>bob<div class="gambol-hide-wide gambol-muted"><small>users/bob/</small></div></td><td class="gambol-hide-narrow"><code>users/bob/</code></td><td class="gambol-num">803 MB</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">Three-pane workspace: rail, sidebar, main, inspector. Below 48rem: bottom tab bar and FAB; the sidebar moves into a drawer and the inspector opens as a full-screen sheet.</span>
+              <div class="preview-frame">
+                <div class="gambol-workspace">
+                  <nav class="gambol-rail" aria-label="Views (workspace)">
+                    <a class="gambol-brand" href="#layouts" aria-label="Home"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-circle" /></svg></span></a>
+                    <a class="gambol-rail-item" href="#layouts" aria-label="Inbox"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg></a>
+                    <a class="gambol-rail-item" href="#layouts" aria-label="Projects" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg></a>
+                    <a class="gambol-rail-item" href="#layouts" aria-label="Forecast"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar-days" /></svg></a>
+                    <div class="gambol-rail-end"><a class="gambol-rail-item" href="#layouts" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg></a></div>
+                  </nav>
+                  <aside class="gambol-workspace-sidebar" aria-label="Projects sidebar">
+                    <nav class="gambol-sidenav" aria-label="Projects (workspace)">
+                      <ul class="gambol-sidenav-section">
+                        <li><a class="gambol-sidenav-item" href="#layouts"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span><span class="gambol-sidenav-count">4</span></a></li>
+                        <li><a class="gambol-sidenav-item" href="#layouts" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Renovation</span><span class="gambol-sidenav-count">4</span></a></li>
+                        <li><a class="gambol-sidenav-item" href="#layouts"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-list-checks" /></svg><span>Garden</span><span class="gambol-sidenav-count">5</span></a></li>
+                      </ul>
+                    </nav>
+                  </aside>
+                  <div class="gambol-workspace-main">
+                    <header class="gambol-topbar">
+                      <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Toggle sidebar"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-panel-left" /></svg></button>
+                      <h1 class="gambol-topbar-title">Renovation</h1>
+                      <span class="gambol-status-pill gambol-hide-narrow" role="status">Saving…</span>
+                      <div class="gambol-topbar-actions">
+                        <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Search"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-search" /></svg></button>
+                        <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-narrow" type="button" aria-label="Toggle inspector"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-panel-right" /></svg></button>
+                      </div>
+                    </header>
+                    <div class="gambol-tree" role="tree" aria-label="Outline (workspace)">
+                      <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1"><div class="gambol-tree-content"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="next" aria-label="Complete" tabindex="-1"></button><div class="gambol-tree-body"><span class="gambol-tree-title">Measure the bathroom</span></div></div></div>
+                      <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="true" tabindex="-1"><div class="gambol-tree-content"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Complete" tabindex="-1"></button><div class="gambol-tree-body"><span class="gambol-tree-title">Book the electrician</span><span class="gambol-tree-meta"><span class="gambol-date-chip gambol-date-chip-overdue"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Yesterday</span></span></div></div></div>
+                      <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1"><div class="gambol-tree-content"><button class="gambol-mark" type="button" role="checkbox" aria-checked="false" aria-label="Complete" tabindex="-1"></button><div class="gambol-tree-body"><span class="gambol-tree-title">Choose tiles</span></div></div></div>
+                    </div>
+                  </div>
+                  <aside class="gambol-workspace-inspector" aria-label="Inspector (workspace)">
+                    <div class="gambol-inspector">
+                      <div class="gambol-inspector-header"><span class="gambol-section-label">Action</span><textarea class="gambol-inspector-title" rows="1" aria-label="Title (workspace)">Book the electrician</textarea></div>
+                      <section class="gambol-panel" aria-label="Dates (workspace)"><div class="gambol-field-row"><span class="gambol-field-row-label">Due</span><span class="gambol-field-row-value">Mon 14 Dec</span></div></section>
+                    </div>
+                  </aside>
+                  <nav class="gambol-tabbar gambol-hide-wide" aria-label="Views (phone)">
+                    <a class="gambol-tabbar-item" href="#layouts"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-inbox" /></svg><span>Inbox</span></a>
+                    <a class="gambol-tabbar-item" href="#layouts" aria-current="page"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-layers" /></svg><span>Projects</span></a>
+                    <a class="gambol-tabbar-item" href="#layouts"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-calendar-days" /></svg><span>Forecast</span></a>
+                    <button class="gambol-tabbar-item" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-menu" /></svg><span>More</span></button>
+                  </nav>
+                  <button class="gambol-fab gambol-hide-wide" type="button" aria-label="Quick entry (workspace)" style="bottom: calc(var(--size-bottombar) + var(--space-4))"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">Sub-bar under the top bar (sticky on wide screens) and a phone-only footer bar of actions, above the tab bar</span>
+              <div class="preview-frame preview-frame-short" style="--gambol-bottom-chrome: 0px">
+                <div class="gambol-workspace">
+                  <div class="gambol-workspace-main">
+                    <header class="gambol-topbar"><h1 class="gambol-topbar-title"><svg class="gambol-icon" aria-hidden="true" style="--gambol-tint: var(--color-category-6)"><use href="#lucide-refresh-cw" /></svg>Review</h1></header>
+                    <div class="gambol-subbar" role="region" aria-label="Review progress">
+                      <span class="gambol-toolbar-grow">3 of 12 left</span>
+                      <span class="gambol-muted gambol-hide-narrow"><small>Last reviewed 2 weeks ago</small></span>
+                      <button class="gambol-btn gambol-btn-primary gambol-btn-sm gambol-hide-narrow" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Mark reviewed</button>
+                    </div>
+                    <div class="gambol-tree" role="tree" aria-label="Review outline">
+                      <div class="gambol-tree-row" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1"><div class="gambol-tree-content"><button class="gambol-mark gambol-mark-square" type="button" role="checkbox" aria-checked="false" aria-label="Complete Garden" tabindex="-1"></button><div class="gambol-tree-body"><span class="gambol-tree-title gambol-tree-title-strong">Garden</span></div></div></div>
+                    </div>
+                    <div class="gambol-footerbar" role="group" aria-label="Review actions">
+                      <button class="gambol-btn gambol-btn-icon" type="button" aria-label="Previous project"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-up" /></svg></button>
+                      <button class="gambol-btn gambol-btn-icon" type="button" aria-label="Next project"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-chevron-down" /></svg></button>
+                      <button class="gambol-btn gambol-btn-primary" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-check" /></svg>Mark reviewed</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-demo preview-demo-wide preview-demo-flush">
+              <span class="preview-caption">List-detail (below 48rem one pane shows at a time; data-state="detail" shows the detail)</span>
+              <div class="preview-frame preview-frame-short">
+                <div class="gambol-list-detail" style="height: 100%">
+                  <div class="gambol-list-detail-list">
+                    <ul class="gambol-list" aria-label="Connected apps">
+                      <li class="gambol-list-item gambol-list-item-link" aria-current="true"><span class="gambol-list-lead"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-sparkles" /></svg></span><div class="gambol-list-body"><a class="gambol-list-title" href="#layouts">Example client</a><span class="gambol-list-meta">Last used today</span></div></li>
+                      <li class="gambol-list-item gambol-list-item-link"><span class="gambol-list-lead"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-smartphone" /></svg></span><div class="gambol-list-body"><a class="gambol-list-title" href="#layouts">Sync on laptop</a><span class="gambol-list-meta">Never used</span></div></li>
+                    </ul>
+                  </div>
+                  <div class="gambol-list-detail-detail">
+                    <div class="gambol-page"><div class="gambol-page-header"><h1 class="gambol-page-title">Example client</h1><div class="gambol-page-actions"><button class="gambol-btn gambol-btn-danger" type="button">Revoke</button></div></div><dl class="gambol-kv"><dt>Connected</dt><dd>2 December 2026</dd><dt>Last used</dt><dd>Today</dd></dl></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Settings page: centred measure, card sections</span>
+              <div class="preview-frame">
+                <div class="gambol-page gambol-page-narrow">
+                  <div class="gambol-page-header"><h1 class="gambol-page-title">Settings</h1></div>
+                  <section class="gambol-card" aria-labelledby="set-general">
+                    <div class="gambol-card-header"><h2 class="gambol-card-title" id="set-general">General</h2></div>
+                    <div class="gambol-card-body">
+                      <div class="gambol-field"><span class="gambol-label" id="set-theme">Theme</span><div class="gambol-segmented" role="group" aria-labelledby="set-theme"><button type="button" aria-pressed="true">System</button><button type="button" aria-pressed="false">Light</button><button type="button" aria-pressed="false">Dark</button></div></div>
+                      <div class="gambol-field"><label class="gambol-label" for="set-tz">Time zone</label><select class="gambol-input" id="set-tz"><option>Australia/Brisbane</option></select><button class="gambol-btn gambol-btn-link" type="button" style="align-self: start">Use this device’s time zone</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-demo preview-demo-flush">
+              <span class="preview-caption">Auth page: centred card with brand, one primary action, status alert</span>
+              <div class="preview-frame">
+                <div class="gambol-auth">
+                  <div class="gambol-auth-panel">
+                    <div class="gambol-auth-brand"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><h1>Example</h1><p>Your files, everywhere.</p></div>
+                    <div class="gambol-card"><div class="gambol-card-body">
+                      <div role="alert"></div>
+                      <div class="gambol-alert gambol-alert-info" role="status"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-info" /></svg><div class="gambol-alert-body">Waiting for your passkey…</div></div>
+                      <button class="gambol-btn gambol-btn-primary gambol-btn-lg gambol-btn-block" type="button" aria-busy="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-key-round" /></svg>Sign in with passkey</button>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Preview only: indeterminate can only be set from script.
+      for (const box of document.querySelectorAll(".preview-indeterminate")) box.indeterminate = true;
+    </script>
+  </body>
+</html>
