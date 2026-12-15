@@ -2024,8 +2024,10 @@
   }
 
   .gambol-status-pill {
-    display: inline-block;
+    display: inline-flex;
     flex-shrink: 1;
+    align-items: center;
+    gap: var(--space-2);
     min-width: calc(var(--space-2) * 3);
     max-width: 100%;
     padding: var(--space-1) var(--space-2);
@@ -2036,26 +2038,42 @@
     line-height: var(--line-height-sm);
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: clip;
-    vertical-align: middle;
 
     &::before {
       content: "";
-      display: inline-block;
+      flex: none;
       width: var(--space-2);
       height: var(--space-2);
-      margin-inline-end: var(--space-2);
       border-radius: var(--radius-full);
       background: var(--color-accent);
-      vertical-align: middle;
       animation: gambol-pulse var(--duration-pulse) var(--easing) infinite;
     }
   }
 
-  /* In a bar on a phone the pill shrinks to its dot; the text is still read. */
+  /* The label is clipped, not removed, so the change is still announced. */
+  .gambol-status-pill-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* In a bar on a phone the pill is just its dot. */
   @media (max-width: 48rem) {
-    :is(.gambol-topbar, .gambol-page-actions, .gambol-subbar) .gambol-status-pill {
-      width: calc(var(--space-2) * 3);
+    :is(.gambol-page-actions, .gambol-subbar) .gambol-status-pill-text {
+      display: none;
+    }
+
+    :is(.gambol-page-actions, .gambol-subbar) .gambol-status-pill {
+      padding-inline: var(--space-1);
+    }
+  }
+
+  @container gambol-topbar (max-width: 48rem) {
+    .gambol-topbar .gambol-status-pill-text {
+      display: none;
+    }
+
+    .gambol-topbar .gambol-status-pill {
+      padding-inline: var(--space-1);
     }
   }
 
@@ -2251,6 +2269,8 @@
     inset-block-start: 0;
     z-index: var(--z-bar);
     display: flex;
+    /* The bar is its own container so optional actions depend on its width. */
+    container: gambol-topbar / inline-size;
     align-items: center;
     gap: var(--space-2);
     min-height: calc(var(--size-topbar) + var(--safe-top));
@@ -2258,7 +2278,23 @@
       calc(var(--space-4) + var(--safe-left));
     border-block-end: var(--border-width) solid var(--color-border);
     background: var(--color-surface);
-    overflow-x: clip;
+  }
+
+  /* Actions that only fit a bar wider than the phone breakpoint. Every one
+     of them is also in the overflow menu. */
+  @container gambol-topbar (max-width: 48rem) {
+    .gambol-hide-bar-narrow {
+      display: none;
+    }
+
+    /* A labelled action in the bar becomes its icon, keeping its name. */
+    .gambol-btn-label-narrow > :not(.gambol-icon, .gambol-visually-hidden) {
+      display: none;
+    }
+
+    .gambol-btn-label-narrow {
+      padding-inline: var(--space-2);
+    }
   }
 
   .gambol-topbar-title {
@@ -2279,7 +2315,9 @@
 
   .gambol-topbar-actions {
     display: flex;
-    flex: 0 1 auto;
+    /* The title gives up its space first; the actions only shrink when no
+       title is left. */
+    flex: 0 0 auto;
     align-items: center;
     gap: var(--space-1);
     min-width: 0;
@@ -2291,6 +2329,7 @@
 
     & > .gambol-status-pill {
       flex: 0 1 auto;
+      min-width: 0;
     }
   }
 
@@ -3185,6 +3224,13 @@
   .gambol-tooltip-below {
     inset-block-start: calc(100% + var(--space-1));
     inset-block-end: auto;
+  }
+
+  /* End-aligned: for the last control in a row, near the edge of a column. */
+  .gambol-tooltip-end {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    translate: none;
   }
 
   .gambol-shortcuts {

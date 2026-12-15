@@ -59,6 +59,9 @@
       <symbol id="lucide-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
       <symbol id="lucide-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
       <symbol id="lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+      <symbol id="lucide-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
+      <symbol id="lucide-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="lucide-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1" /> <circle cx="9" cy="5" r="1" /> <circle cx="9" cy="19" r="1" /> <circle cx="15" cy="12" r="1" /> <circle cx="15" cy="5" r="1" /> <circle cx="15" cy="19" r="1" /></symbol>
     </svg>
     <a class="gambol-skip-link" href="#main">Skip to content</a>
     <div class="gambol-workspace">
@@ -100,19 +103,34 @@
       <main class="gambol-workspace-main" id="main" tabindex="-1">
       <header class="gambol-topbar">
         <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Toggle sidebar" aria-keyshortcuts="Shift+S"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-panel-left" /></svg></button>
-        <h1 class="gambol-topbar-title"><svg class="gambol-icon gambol-hide-narrow" aria-hidden="true" style="--gambol-tint: var(--color-category-1)"><use href="#lucide-layers" /></svg>Home</h1>
-        <span class="gambol-status-pill" role="status">Saving…</span>
+        <h1 class="gambol-topbar-title"><svg class="gambol-icon gambol-hide-bar-narrow" aria-hidden="true" style="--gambol-tint: var(--color-category-1)"><use href="#lucide-layers" /></svg>Home</h1>
+        <span class="gambol-status-pill" role="status"><span class="gambol-status-pill-text">Saving…</span></span>
         <div class="gambol-topbar-actions">
-          <button class="gambol-btn gambol-btn-quiet gambol-hide-narrow" type="button" aria-keyshortcuts="C"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-square-pen" /></svg>Quick entry</button>
-          <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-narrow" type="button" aria-label="New item" aria-keyshortcuts="N"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg></button>
-          <div class="gambol-btn-group gambol-hide-narrow" role="group" aria-label="History">
+          <button class="gambol-btn gambol-btn-quiet gambol-btn-label-narrow gambol-hide-narrow" type="button" aria-keyshortcuts="C"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-square-pen" /></svg><span class="gambol-visually-hidden">Quick entry</span></button>
+          <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-bar-narrow" type="button" aria-label="New item" aria-keyshortcuts="N"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg></button>
+          <div class="gambol-btn-group gambol-hide-bar-narrow" role="group" aria-label="History">
             <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Undo Complete “Book dentist”"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-undo-2" /></svg></button>
             <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Redo" disabled><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-redo-2" /></svg></button>
           </div>
           <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="Search" aria-keyshortcuts="/"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-search" /></svg></button>
-          <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-narrow" type="button" aria-label="Toggle inspector" aria-keyshortcuts="Shift+I" aria-pressed="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-panel-right" /></svg></button>
+          <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-bar-narrow" type="button" aria-label="Toggle inspector" aria-keyshortcuts="Shift+I" aria-pressed="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-panel-right" /></svg></button>
           <div class="gambol-anchor">
             <button class="gambol-btn gambol-btn-quiet gambol-btn-icon" type="button" aria-label="More actions" aria-haspopup="menu" aria-expanded="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button>
+            <div class="gambol-popover gambol-popover-end" hidden>
+              <span class="gambol-sheet-handle"></span>
+              <ul class="gambol-menu" role="menu" aria-label="More actions">
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg><span>New item</span><kbd>N</kbd></button></li>
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-grip-vertical" /></svg><span>Reorder…</span></button></li>
+                <li class="gambol-menu-separator" role="separator"></li>
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-undo-2" /></svg><span>Undo</span><kbd><kbd>⌘</kbd><kbd>Z</kbd></kbd></button></li>
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button" aria-disabled="true"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-redo-2" /></svg><span>Redo</span><kbd><kbd>⇧</kbd><kbd>Z</kbd></kbd></button></li>
+                <li class="gambol-menu-separator" role="separator"></li>
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg><span>Settings</span></button></li>
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-keyboard" /></svg><span>Keyboard shortcuts</span><kbd>?</kbd></button></li>
+                <li class="gambol-menu-separator" role="separator"></li>
+                <li role="none"><button class="gambol-menu-item" role="menuitem" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-log-out" /></svg><span>Sign out</span></button></li>
+              </ul>
+            </div>
           </div>
         </div>
       </header>

@@ -67,6 +67,8 @@ column, a fieldset legend that the layout makes obvious.
 | `gambol-num` | Tabular figures; right-aligned inside a table |
 | `gambol-truncate` | One line with an ellipsis |
 | `gambol-hide-narrow` | Hidden below 48rem (e.g. a button's text, a secondary table column) |
+| `gambol-hide-bar-narrow` | In a `gambol-topbar`: hidden when the bar itself is narrower than 48rem |
+| `gambol-btn-label-narrow` | In a `gambol-topbar`: a labelled button that becomes icon-only when the bar is narrower than 48rem |
 | `gambol-hide-wide` | Hidden above 48rem (e.g. stacked table lines, the phone tab bar) |
 
 Space siblings with these containers rather than margins.
@@ -545,15 +547,16 @@ small round count with tabular figures.
 ### Status pill
 
 ```html
-<span class="gambol-status-pill" role="status">Saving…</span>
+<span class="gambol-status-pill" role="status"><span class="gambol-status-pill-text">Saving…</span></span>
 ```
 
 A persistent "something is happening" indicator with a pulsing dot, e.g.
 in a page header while changes sync. Remove it (or empty the text) when done.
 It shrinks when its row runs short of space, clipping the text but keeping
-the dot; inside a `gambol-topbar`, `gambol-page-actions` or `gambol-subbar`
-on a phone it is always just the dot. The text stays in the accessibility
-tree, so the change is still announced.
+the dot; inside a `gambol-topbar` narrower than 48rem, or a
+`gambol-page-actions` or `gambol-subbar` on a phone, it is always just the
+dot. The text stays in the accessibility tree, so the change is still
+announced.
 
 ### Live-status dot
 
@@ -647,11 +650,13 @@ Sticky at the top, padded for the top and side safe areas.
 `--gambol-tint` for a user-chosen colour. The title only gets the space the
 actions leave, so it truncates first, down to a minimum (two controls wide,
 or 30% of the bar); then a status pill shrinks to its dot. Beyond that the
-bar clips sideways (`overflow-x: clip`) rather than widening the page, so
-the last actions would be cut off: in a narrow column (a workspace main between sidebar and
-inspector, or a phone) keep two or three actions visible and move the rest
-into an overflow menu, or hide them with `gambol-hide-narrow` when they also
-exist elsewhere. Do not give the top bar a
+bar never clips a control. The bar is a container query: `gambol-hide-bar-narrow`
+hides an action, and `gambol-btn-label-narrow` turns a labelled button into its
+icon, when the bar is narrower than 48rem. That is the case on a phone and on
+a desktop whose main column sits between a sidebar and an inspector (at 1024px
+that column is under 24rem). Mark every secondary action this way and repeat
+it in the overflow menu, so it stays reachable at any width. Test the screen at
+1024px and 1280px with both panes open, in compact and touch. Do not give the top bar a
 `backdrop-filter`: it would trap the phone-sheet form of any popover inside
 it.
 
@@ -900,7 +905,9 @@ non-modal `role="dialog"`: Tab moves through it, Escape closes.
 
 A short hint shown, after `--duration-delay`, while the trigger is hovered
 (with a pointer) or keyboard-focused. `gambol-tooltip` appears above;
-`gambol-tooltip-below` puts it below (for top-bar buttons). It never holds
+`gambol-tooltip-below` puts it below (for top-bar buttons), and
+`gambol-tooltip-end` aligns it to the trigger's end edge (for the last
+control in a row, so it is not cut off at the column edge). It never holds
 the only copy of information (the icon-only button already has its
 `aria-label`) and never contains interactive content. Behaviour: Escape
 hides a visible tooltip (set `hidden` until the pointer leaves or focus
@@ -1327,7 +1334,7 @@ and show `data-drop` on the target; Escape cancels the drag.
 ## Status mark
 
 ```html
-<button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Complete Book the electrician">
+<button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Complete Book the electrician, overdue">
   <span class="gambol-mark-badge"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-repeat" /></svg></span>
 </button>
 ```
@@ -1338,8 +1345,6 @@ The checkbox-like circle at the start of an outline row. The button is a
 3:1 contrast with the surface; some states also differ in shape, others only
 in colour:
 
-| `data-state` | Look |
-| --- | --- |
 | `data-state` | Look | Distinguished by |
 | --- | --- | --- |
 | `available` (or none) | Plain control-grey ring | (the default) |

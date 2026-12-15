@@ -608,7 +608,7 @@
             </div>
             <div class="preview-demo">
               <span class="preview-caption">Status pill, live-status dots, spinner</span>
-              <div class="gambol-cluster"><span class="gambol-status-pill" role="status">Saving…</span></div>
+              <div class="gambol-cluster"><span class="gambol-status-pill" role="status"><span class="gambol-status-pill-text">Saving…</span></span></div>
               <div class="gambol-cluster">
                 <span class="gambol-row"><span class="gambol-live-dot" data-state="polling"></span>Polling</span>
                 <span class="gambol-row"><span class="gambol-live-dot" data-state="running"></span>Running</span>
@@ -653,7 +653,9 @@
                 <a class="gambol-brand" href="#navigation" aria-label="JiveDrive"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span><span class="gambol-hide-narrow">JiveDrive</span></a>
                 <span class="gambol-topbar-title">Files</span>
                 <div class="gambol-topbar-actions">
-                  <a class="gambol-btn gambol-btn-quiet" href="#navigation" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg><span class="gambol-hide-narrow">Settings</span></a>
+                  <button class="gambol-btn gambol-btn-quiet gambol-btn-label-narrow gambol-hide-bar-narrow" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-upload" /></svg><span class="gambol-visually-hidden">Upload files</span></button>
+                  <button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-hide-bar-narrow" type="button" aria-label="Share folder"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-share-2" /></svg></button>
+                  <a class="gambol-btn gambol-btn-quiet gambol-btn-label-narrow" href="#navigation" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg><span class="gambol-visually-hidden">Settings</span></a>
                   <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-user" /></svg></span><span class="gambol-hide-narrow">alice</span></button>
                 </div>
               </header>
@@ -898,6 +900,7 @@
                 <span class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="Undo" aria-describedby="tt-1"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-undo-2" /></svg></button><span class="gambol-tooltip" role="tooltip" id="tt-1" data-state="open">Undo <kbd>⌘Z</kbd></span></span>
                 <span class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="Redo" aria-describedby="tt-2"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-redo-2" /></svg></button><span class="gambol-tooltip gambol-tooltip-below" role="tooltip" id="tt-2" data-state="open">Redo</span></span>
                 <span class="gambol-anchor"><button class="gambol-btn" type="button" aria-describedby="tt-3">Hover or focus me</button><span class="gambol-tooltip" role="tooltip" id="tt-3">Appears after a short delay</span></span>
+                <span class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="More actions" aria-describedby="tt-4"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button><span class="gambol-tooltip gambol-tooltip-below gambol-tooltip-end" role="tooltip" id="tt-4" data-state="open">More actions</span></span>
               </div>
             </div>
             <div class="preview-demo preview-demo-wide preview-canvas">
@@ -1374,7 +1377,7 @@ endpoint = https://drive.example</code></pre>
                       <div class="gambol-page-header">
                         <h1 class="gambol-page-title">Users</h1>
                         <div class="gambol-page-actions">
-                          <span class="gambol-status-pill" role="status">Saving…</span>
+                          <span class="gambol-status-pill" role="status"><span class="gambol-status-pill-text">Saving…</span></span>
                           <button class="gambol-btn gambol-btn-primary" type="button"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-plus" /></svg>Invite</button>
                           <div class="gambol-anchor"><button class="gambol-btn gambol-btn-icon" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button><div class="gambol-popover gambol-popover-end" hidden><ul class="gambol-menu" role="menu" aria-label="More"><li role="none"><button class="gambol-menu-item" role="menuitem" type="button">Export</button></li></ul></div></div>
                         </div>

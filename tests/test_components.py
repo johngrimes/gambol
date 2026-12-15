@@ -130,7 +130,7 @@ def test_components_have_no_raw_lengths():
     found = [text for text, _ in DECLARATIONS if _raw_lengths(text)]
     for prelude, _ in PRELUDES:
         raw = _raw_lengths(prelude)
-        if prelude.startswith("@media") and raw == ["48rem"]:
+        if prelude.startswith(("@media", "@container")) and raw == ["48rem"]:
             continue
         if raw:
             found.append(prelude)
@@ -139,7 +139,7 @@ def test_components_have_no_raw_lengths():
 
 def test_media_queries_use_only_the_breakpoint():
     for prelude, _ in PRELUDES:
-        if prelude.startswith("@media"):
+        if prelude.startswith(("@media", "@container")):
             widths = re.findall(r"\d*\.?\d+[a-z]+", prelude)
             assert set(widths) <= {"48rem"}, prelude
 
