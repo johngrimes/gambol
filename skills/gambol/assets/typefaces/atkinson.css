@@ -1,0 +1,61 @@
+/*
+ * Gambol typeface: Atkinson Hyperlegible, version 0.1.0.
+ * Author: John Grimes. MIT licence (this file).
+ *
+ * Intent: maximum legibility. Letters are drawn to stay distinct from each
+ * other (I l 1, O 0), for small sizes and low vision. Plain and sturdy.
+ *
+ * Faces: Atkinson Hyperlegible Next (headings and body, variable weight
+ * 200 to 800, with italic); Atkinson Hyperlegible Mono (code, variable
+ * weight 200 to 800).
+ * Licences: SIL Open Font License 1.1, see ../fonts/<family>/OFL.txt.
+ * Load after tokens.css and a palette, before components.css.
+ */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("../fonts/atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer gambol.tokens {
+  :root {
+    /* Font stacks, each ending in system fallbacks. */
+    --font-heading: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* Weights. */
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 650;
+    --font-weight-heading: 700;
+
+    /* Tracking. */
+    --letter-spacing-heading: -0.01em;
+    --letter-spacing-caps: 0.05em;
+
+    /* Variation settings. */
+    --font-variation-heading: normal;
+    --font-variation-body: normal;
+    --font-variation-mono: normal;
+  }
+}

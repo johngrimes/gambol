@@ -1,0 +1,77 @@
+/*
+ * Gambol typeface: Nunito, version 0.1.0.
+ * Author: John Grimes. MIT licence (this file).
+ *
+ * Intent: soft, rounded headings over the matching unrounded sans for
+ * body text. The friendliest option, still crisp at small sizes.
+ *
+ * Faces: Nunito (headings, variable weight 200 to 1000, with italic);
+ * Nunito Sans (body, variable weight 200 to 1000, with italic); Fira Code
+ * (code, variable weight 300 to 700).
+ * Licences: SIL Open Font License 1.1, see ../fonts/<family>/OFL.txt.
+ * Load after tokens.css and a palette, before components.css.
+ */
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito/nunito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito/nunito-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../fonts/nunito-sans/nunito-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../fonts/nunito-sans/nunito-sans-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Code";
+  src: url("../fonts/fira-code/fira-code-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer gambol.tokens {
+  :root {
+    /* Font stacks, each ending in system fallbacks. */
+    --font-heading: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* Weights. Both faces run light, so each step sits a little heavier. */
+    --font-weight-regular: 400;
+    --font-weight-medium: 600;
+    --font-weight-semibold: 700;
+    --font-weight-heading: 750;
+
+    /* Tracking. */
+    --letter-spacing-heading: -0.005em;
+    --letter-spacing-caps: 0.06em;
+
+    /* Variation settings. */
+    --font-variation-heading: normal;
+    --font-variation-body: normal;
+    --font-variation-mono: normal;
+  }
+}

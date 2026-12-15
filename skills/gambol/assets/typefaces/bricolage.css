@@ -1,0 +1,71 @@
+/*
+ * Gambol typeface: Bricolage, version 0.1.0.
+ * Author: John Grimes. MIT licence (this file).
+ *
+ * Intent: a quirky, ink-trapped display grotesque for headings over a
+ * neat, slightly condensed grotesque body. Contemporary and lively.
+ *
+ * Faces: Bricolage Grotesque (headings; variable optical size 12 to 96
+ * and weight 200 to 800, optical size following the font size);
+ * Instrument Sans (body, variable weight 400 to 700, with italic);
+ * Geist Mono (code, variable weight 100 to 900).
+ * Licences: SIL Open Font License 1.1, see ../fonts/<family>/OFL.txt.
+ * Load after tokens.css and a palette, before components.css.
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans/instrument-sans-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer gambol.tokens {
+  :root {
+    /* Font stacks, each ending in system fallbacks. */
+    --font-heading: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* Weights. Instrument Sans starts at 400. Bricolage is already dense at
+       display sizes, so headings stay below bold. */
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-heading: 650;
+
+    /* Tracking. Bricolage headings are drawn to be set tight. */
+    --letter-spacing-heading: -0.02em;
+    --letter-spacing-caps: 0.06em;
+
+    /* Variation settings. */
+    --font-variation-heading: normal;
+    --font-variation-body: normal;
+    --font-variation-mono: normal;
+  }
+}

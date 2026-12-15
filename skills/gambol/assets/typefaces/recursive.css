@@ -1,0 +1,47 @@
+/*
+ * Gambol typeface: Recursive, version 0.1.0.
+ * Author: John Grimes. MIT licence (this file).
+ *
+ * Intent: one variable family in three voices. Casual, brush-like headings,
+ * a linear sans for body, and the monospace for code: playful but coherent.
+ *
+ * Faces: Recursive (one file with axes MONO 0 to 1, CASL 0 to 1, weight
+ * 300 to 1000, slant 0 to -15 and CRSV). Headings set CASL 1; body sets
+ * CASL 0; code sets MONO 1. Italic text uses the slant axis.
+ * Licence: SIL Open Font License 1.1, see ../fonts/recursive/OFL.txt.
+ * Load after tokens.css and a palette, before components.css.
+ */
+
+@font-face {
+  font-family: "Recursive";
+  src: url("../fonts/recursive/recursive-latin-full-normal.woff2") format("woff2");
+  font-weight: 300 1000;
+  font-style: oblique 0deg 15deg;
+  font-display: swap;
+}
+
+@layer gambol.tokens {
+  :root {
+    /* Font stacks, each ending in system fallbacks. The same family serves
+       all three roles; the variation settings below pick the voice. */
+    --font-heading: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Recursive", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* Weights. Recursive is wide and dark, so medium and semibold sit lower. */
+    --font-weight-regular: 400;
+    --font-weight-medium: 520;
+    --font-weight-semibold: 620;
+    --font-weight-heading: 700;
+
+    /* Tracking. Casual headings read best untightened. */
+    --letter-spacing-heading: -0.005em;
+    --letter-spacing-caps: 0.06em;
+
+    /* Variation settings. Each sets every custom axis, because
+       font-variation-settings inherits as a whole. */
+    --font-variation-heading: "MONO" 0, "CASL" 1;
+    --font-variation-body: "MONO" 0, "CASL" 0;
+    --font-variation-mono: "MONO" 1, "CASL" 0;
+  }
+}

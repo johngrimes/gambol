@@ -1,0 +1,89 @@
+/*
+ * Gambol palette: Moss, version 0.1.0.
+ * Author: John Grimes. MIT licence.
+ *
+ * Cool-stone neutrals warmed with a trace of lichen, and an olive green
+ * accent. Grounded and botanical: calm, outdoorsy, a little old-library.
+ *
+ * Load after tokens.css and before components.css. Every colour is
+ * light-dark(light, dark); the theme follows color-scheme, which tokens.css
+ * sets from the operating system or data-theme on <html>. Values were
+ * generated in OKLCH and checked against the WCAG 2.2 AA pairs in
+ * references/palettes.md.
+ */
+
+@layer gambol.tokens {
+  :root {
+    /* Neutrals: page, surfaces and states. */
+    --color-canvas: light-dark(#f5f5ed, #12120d); /* page background, rail and sidebars */
+    --color-surface: light-dark(#fefefb, #1a1a15); /* main content, panels, cards, inputs */
+    --color-surface-subtle: light-dark(#eeede4, #22221d); /* table headers, code, neutral badges, disabled fills */
+    --color-surface-hover: light-dark(#f1f1e8, #24241f); /* row or item under the pointer */
+    --color-surface-active: light-dark(#e4e4d9, #2e2e29); /* pressed control, progress track, skeleton */
+    --color-surface-selected: light-dark(#e5ecd2, #2b311d); /* selected row */
+    --color-surface-selected-strong: light-dark(#d2dbb2, #374022); /* current navigation item; selected and focused row */
+    --color-overlay: light-dark(#fefefb, #23231e); /* menus, popovers, dialogs, sheets */
+    --color-inverse-surface: light-dark(#2c2c23, #e5e5de); /* toast and tooltip background */
+    --color-inverse-text: light-dark(#f6f6ee, #1e1f17); /* text on the inverse surface */
+
+    /* Borders. */
+    --color-border: light-dark(#ddddd3, #30312b); /* decorative dividers (no contrast requirement) */
+    --color-border-control: light-dark(#858576, #717163); /* edge of an interactive control, 3:1 */
+    --color-border-control-hover: light-dark(#686859, #8f8f80); /* control edge under the pointer */
+
+    /* Text. */
+    --color-text: light-dark(#1f1f14, #eaeae1); /* body text and headings */
+    --color-text-muted: light-dark(#676658, #9a9b8c); /* hints, meta lines, placeholders */
+    --color-text-disabled: light-dark(#99998f, #63645d); /* disabled control text (exempt from contrast) */
+
+    /* Accent. */
+    --color-accent: light-dark(#50672f, #9cb66f); /* primary fill, checked marks, selected tab line */
+    --color-accent-hover: light-dark(#425821, #acc67e);
+    --color-accent-active: light-dark(#354a12, #bcd68e);
+    --color-accent-text: light-dark(#50672f, #9cb66f); /* links and accent text on surfaces */
+    --color-accent-subtle: light-dark(#dfebd3, #2c341d); /* tag pills, soft buttons, drop-target tint */
+    --color-text-on-accent: light-dark(#ffffff, #10100b); /* text and icons on accent fills */
+    --color-focus: light-dark(#5e7c30, #759533); /* focus ring, 3:1 on every surface */
+
+    /* Highlight and flag. */
+    --color-highlight: light-dark(#f4c947, #eec55e); /* <mark> background for search matches */
+    --color-highlight-text: light-dark(#1f1f14, #12120d);
+    --color-flag: light-dark(#ab6a00, #e9a03e); /* flag, star and favourite marker */
+
+    /* Status: text, soft fill and border. */
+    --color-success-text: light-dark(#00794e, #7ad4a5);
+    --color-success-subtle: light-dark(#dbf6e7, #132c20);
+    --color-success-border: light-dark(#8dcfab, #286246);
+    --color-warning-text: light-dark(#955b00, #f1af57);
+    --color-warning-subtle: light-dark(#ffebd6, #33230f);
+    --color-warning-border: light-dark(#ebb171, #744c0c);
+    --color-danger-text: light-dark(#bc3930, #ffa097);
+    --color-danger-subtle: light-dark(#ffe9e5, #381e1c);
+    --color-danger-border: light-dark(#ffa194, #833d38);
+    --color-info-text: light-dark(#0b7196, #88c7e9);
+    --color-info-subtle: light-dark(#dbf3ff, #0f2a37);
+    --color-info-border: light-dark(#8fc7e2, #335b6f);
+
+    /* Status: solid fills. */
+    --color-success: light-dark(#098356, #66c093); /* solid success badge */
+    --color-text-on-success: light-dark(#ffffff, #091a11);
+    --color-warning: light-dark(#ffa838, #f1af57); /* due-soon count badge */
+    --color-text-on-warning: light-dark(#24180b, #1e1406);
+    --color-danger: light-dark(#c9453b, #e2726a); /* destructive button, overdue count badge */
+    --color-danger-hover: light-dark(#b43029, #f7857c);
+    --color-text-on-danger: light-dark(#ffffff, #1d0c0a);
+
+    /* Scrim. */
+    --color-backdrop: light-dark(#17160f, #020200); /* behind modals; components mix it to about 50% */
+
+    /* Categories: user-chosen labels, 3:1 on canvas and surfaces. */
+    --color-category-1: light-dark(#a25d4b, #d38d7b); /* red */
+    --color-category-2: light-dark(#a67c3e, #ac844a); /* amber */
+    --color-category-3: light-dark(#72732a, #a5a763); /* olive */
+    --color-category-4: light-dark(#4d9167, #5d9c74); /* green */
+    --color-category-5: light-dark(#007b80, #53b3b8); /* teal */
+    --color-category-6: light-dark(#5c86bc, #668fc2); /* blue */
+    --color-category-7: light-dark(#7b65a1, #aa95d2); /* violet */
+    --color-category-8: light-dark(#b36f90, #b67594); /* magenta */
+  }
+}

@@ -1,0 +1,189 @@
+/*
+ * Gambol design tokens, version 0.1.0.
+ * Author: John Grimes. MIT licence.
+ *
+ * This file holds every decided token: type sizes, space, sizes, shape,
+ * motion, stacking and density. Colour and font tokens come from one palette
+ * (palettes/*.css) and one typeface (typefaces/*.css), loaded after this file.
+ *
+ * Copy this file into a project unchanged. To adjust a token for one project,
+ * redeclare it on :root in the project's own stylesheet: unlayered
+ * declarations win over the "gambol" layers whatever the load order.
+ */
+
+@layer gambol.tokens, gambol.base, gambol.components;
+
+@layer gambol.tokens {
+  :root {
+    /*
+     * Theme. Colours follow the operating system. data-theme="light" or
+     * data-theme="dark" on <html> forces one.
+     */
+    color-scheme: light dark;
+
+    /*
+     * Type sizes, in rem so they follow the reader's font setting. Pair each
+     * size with the line height of the same name. The touch density, below,
+     * enlarges the smaller ones.
+     */
+    --font-size-xs: 0.6875rem; /* 11px: counts inside badges, calendar cells */
+    --font-size-sm: 0.75rem; /* 12px: hints, meta lines, badges, labels */
+    --font-size-code: 0.8125rem; /* 13px */
+    --font-size-md: 0.875rem; /* 14px: body, controls */
+    --font-size-lg: 1rem; /* 16px: dialog titles, h3 */
+    --font-size-xl: 1.25rem; /* 20px: h2 */
+    --font-size-2xl: 1.625rem; /* 26px: h1 */
+    --font-size-3xl: 2.25rem; /* 36px: sign-in and hero titles */
+    --line-height-xs: 0.875rem; /* 14px */
+    --line-height-sm: 1rem; /* 16px */
+    --line-height-code: 1.25rem; /* 20px */
+    --line-height-md: 1.25rem; /* 20px */
+    --line-height-lg: 1.5rem; /* 24px */
+    --line-height-xl: 1.75rem; /* 28px */
+    --line-height-2xl: 2.125rem; /* 34px */
+    --line-height-3xl: 2.75rem; /* 44px */
+
+    /* Space, on a 4px unit. The number is the multiple of 4px. */
+    --space-05: 0.125rem; /* 2px */
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.25rem; /* 20px */
+    --space-6: 1.5rem; /* 24px */
+    --space-8: 2rem; /* 32px */
+    --space-12: 3rem; /* 48px */
+    --space-16: 4rem; /* 64px */
+
+    /* Sizes. The touch density enlarges the control, icon and bar sizes. */
+    --size-control: 2.25rem; /* 36px: buttons, inputs, rows */
+    --size-control-sm: 1.75rem; /* 28px: controls inside rows and toolbars */
+    --size-control-lg: 3rem; /* 48px: sign-in buttons, the FAB on desktop */
+    --size-row: 2.5rem; /* 40px: list, outline and tree rows */
+    --size-icon: 1.125rem; /* 18px */
+    --size-icon-sm: 0.875rem; /* 14px: icons in meta lines and chips */
+    --size-mark: 1.125rem; /* 18px: status marks, checkboxes, radios */
+    --size-target: 1.75rem; /* 28px: hit area around a status mark */
+    --size-topbar: 3.5rem; /* 56px */
+    --size-bottombar: 3.5rem; /* 56px: tab bar on phones */
+    --size-rail: 4.25rem; /* 68px: icon rail */
+    --size-sidenav: 16rem; /* 256px */
+    --size-inspector: 22rem; /* 352px */
+    --size-list: 20rem; /* 320px: list pane of a list-detail layout */
+    --size-content: 56rem; /* 896px: maximum width of a main column */
+    --size-measure: 40rem; /* 640px: forms and running text */
+    --size-auth: 24rem; /* 384px: sign-in and consent cards */
+    --size-dialog: 32rem; /* 512px */
+    --size-dialog-wide: 44rem; /* 704px */
+    --size-toast: 24rem; /* 384px */
+    --size-menu: 13rem; /* 208px: minimum width of a menu */
+    --size-popover: 20rem; /* 320px */
+    --size-term: 5.5rem; /* 88px: label column of a field row */
+    --size-fab: 3.5rem; /* 56px */
+    --size-thumb: 2.5rem; /* 40px: file thumbnails */
+
+    /*
+     * Safe areas: screen edges taken by a notch, rounded corners or the home
+     * indicator. Zero without them, and until the viewport meta tag has
+     * viewport-fit=cover.
+     */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+
+    /* Shape. Softer than a dense enterprise UI, but still a tool. */
+    --radius-sm: 4px; /* chips inside inputs, kbd, date chips */
+    --radius-control: 8px; /* buttons, inputs, menus items, badges */
+    --radius-container: 12px; /* cards, panels, menus, popovers, alerts */
+    --radius-sheet: 16px; /* dialogs, bottom sheets */
+    --radius-full: 999px; /* pills, avatars, the FAB, status circles */
+    --border-width: 1px;
+    --border-width-strong: 2px; /* selected tab, drop lines, spinner */
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    --icon-stroke: 1.75; /* Lucide stroke width */
+    --shadow-raised: 0 1px 2px light-dark(rgb(40 30 20 / 0.06), rgb(0 0 0 / 0.4));
+    --shadow-overlay: 0 10px 30px -6px
+      light-dark(rgb(40 30 20 / 0.18), rgb(0 0 0 / 0.6));
+
+    /*
+     * Motion. State changes and overlays entering only. Under reduced motion
+     * everything is instant and the spinner turns slowly.
+     */
+    --duration-fast: 120ms;
+    --duration-medium: 200ms; /* sheets and drawers sliding in */
+    --duration-delay: 400ms; /* wait before a tooltip appears */
+    --duration-spin: 800ms;
+    --duration-pulse: 1200ms;
+    --easing: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Stacking. */
+    --z-sticky: 10;
+    --z-bar: 20;
+    --z-overlay: 100;
+    --z-toast: 200;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /*
+   * Density follows the pointer: compact for a mouse or trackpad, touch for
+   * a finger. Touch makes controls 44px and body text 16px, below which iOS
+   * zooms into a focused input. data-density="compact" or "touch" on <html>
+   * forces one. The two rules below declare the same values.
+   */
+  @media (pointer: coarse) {
+    :root:not([data-density="compact"]) {
+      --font-size-xs: 0.75rem; /* 12px */
+      --font-size-sm: 0.8125rem; /* 13px */
+      --font-size-code: 0.9375rem; /* 15px */
+      --font-size-md: 1rem; /* 16px */
+      --font-size-lg: 1.125rem; /* 18px */
+      --line-height-xs: 1rem; /* 16px */
+      --line-height-sm: 1.125rem; /* 18px */
+      --line-height-code: 1.375rem; /* 22px */
+      --line-height-md: 1.5rem; /* 24px */
+      --size-control: 2.75rem; /* 44px */
+      --size-control-sm: 2.25rem; /* 36px */
+      --size-row: 3rem; /* 48px */
+      --size-icon: 1.25rem; /* 20px */
+      --size-icon-sm: 1rem; /* 16px */
+      --size-mark: 1.375rem; /* 22px */
+      --size-target: 2.75rem; /* 44px */
+    }
+  }
+
+  :root[data-density="touch"] {
+    --font-size-xs: 0.75rem; /* 12px */
+    --font-size-sm: 0.8125rem; /* 13px */
+    --font-size-code: 0.9375rem; /* 15px */
+    --font-size-md: 1rem; /* 16px */
+    --font-size-lg: 1.125rem; /* 18px */
+    --line-height-xs: 1rem; /* 16px */
+    --line-height-sm: 1.125rem; /* 18px */
+    --line-height-code: 1.375rem; /* 22px */
+    --line-height-md: 1.5rem; /* 24px */
+    --size-control: 2.75rem; /* 44px */
+    --size-control-sm: 2.25rem; /* 36px */
+    --size-row: 3rem; /* 48px */
+    --size-icon: 1.25rem; /* 20px */
+    --size-icon-sm: 1rem; /* 16px */
+    --size-mark: 1.375rem; /* 22px */
+    --size-target: 2.75rem; /* 44px */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-medium: 0ms;
+      --duration-spin: 2400ms;
+    }
+  }
+}
