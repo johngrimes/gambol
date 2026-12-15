@@ -2024,6 +2024,7 @@
   }
 
   .gambol-status-pill {
+    position: relative;
     display: inline-flex;
     flex-shrink: 1;
     align-items: center;
@@ -2050,16 +2051,23 @@
     }
   }
 
-  /* The label is clipped, not removed, so the change is still announced. */
   .gambol-status-pill-text {
     min-width: 0;
     overflow: hidden;
   }
 
-  /* In a bar on a phone the pill is just its dot. */
+  /*
+   * Collapsed (a phone, or a top bar narrower than 48rem): the label is
+   * visually hidden, not removed, so the change is still announced.
+   */
   @media (max-width: 48rem) {
     :is(.gambol-page-actions, .gambol-subbar) .gambol-status-pill-text {
-      display: none;
+      position: absolute;
+      width: var(--border-width);
+      height: var(--border-width);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     :is(.gambol-page-actions, .gambol-subbar) .gambol-status-pill {
@@ -2069,7 +2077,12 @@
 
   @container gambol-topbar (max-width: 48rem) {
     .gambol-topbar .gambol-status-pill-text {
-      display: none;
+      position: absolute;
+      width: var(--border-width);
+      height: var(--border-width);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     .gambol-topbar .gambol-status-pill {
