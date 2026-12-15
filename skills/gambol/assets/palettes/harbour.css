@@ -22,7 +22,7 @@
     --color-surface-hover: light-dark(#f5f0e5, #28231e); /* row or item under the pointer */
     --color-surface-active: light-dark(#e8e2d6, #312d28); /* pressed control, progress track, skeleton */
     --color-surface-selected: light-dark(#e0e8f9, #242d45); /* selected row */
-    --color-surface-selected-strong: light-dark(#c9d6f1, #2e3a5d); /* current navigation item; selected and focused row */
+    --color-surface-selected-strong: light-dark(#c9d6f1, #2e3a5d); /* current navigation item */
     --color-overlay: light-dark(#fffefb, #26221d); /* menus, popovers, dialogs, sheets */
     --color-inverse-surface: light-dark(#302b20, #e9e3dd); /* toast and tooltip background */
     --color-inverse-text: light-dark(#f9f5ec, #231d16); /* text on the inverse surface */

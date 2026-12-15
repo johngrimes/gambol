@@ -20,7 +20,7 @@ happens to be in one palette.
 | Something under the pointer                                 | `--color-surface-hover`                            |
 | Something pressed; progress tracks; skeletons               | `--color-surface-active`                           |
 | A selected row                                              | `--color-surface-selected`                         |
-| The current navigation item; a selected row with focus      | `--color-surface-selected-strong`                  |
+| The current navigation item (its text uses `--color-text`)  | `--color-surface-selected-strong`                  |
 | Menus, popovers, dialogs, sheets                            | `--color-overlay` with `--shadow-overlay`          |
 | Toasts and tooltips                                         | `--color-inverse-surface`, `--color-inverse-text`  |
 | Lines between regions and rows                              | `--color-border`                                   |

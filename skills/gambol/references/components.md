@@ -550,6 +550,10 @@ small round count with tabular figures.
 
 A persistent "something is happening" indicator with a pulsing dot, e.g.
 in a page header while changes sync. Remove it (or empty the text) when done.
+It shrinks when its row runs short of space, clipping the text but keeping
+the dot; inside a `gambol-topbar`, `gambol-page-actions` or `gambol-subbar`
+on a phone it is always just the dot. The text stays in the accessibility
+tree, so the change is still announced.
 
 ### Live-status dot
 
@@ -640,9 +644,11 @@ rail and (enlarged by `gambol-auth-brand`) on sign-in pages.
 Sticky at the top, padded for the top and side safe areas.
 `gambol-topbar-title` is the screen title (may be an `h1`) and truncates;
 `gambol-topbar-actions` sits at the end. A leading icon in the title takes
-`--gambol-tint` for a user-chosen colour. The title keeps a minimum width
-(three controls wide, or 40% of the bar), so it never shrinks to a bare
-ellipsis; in a narrow column (a workspace main between sidebar and
+`--gambol-tint` for a user-chosen colour. The title only gets the space the
+actions leave, so it truncates first, down to a minimum (two controls wide,
+or 30% of the bar); then a status pill shrinks to its dot. Beyond that the
+bar clips sideways (`overflow-x: clip`) rather than widening the page, so
+the last actions would be cut off: in a narrow column (a workspace main between sidebar and
 inspector, or a phone) keep two or three actions visible and move the rest
 into an overflow menu, or hide them with `gambol-hide-narrow` when they also
 exist elsewhere. Do not give the top bar a
@@ -1272,13 +1278,12 @@ States on the row:
 | Attribute | Look |
 | --- | --- |
 | `aria-selected="true"` | Selected fill; several rows may be selected |
-| `aria-selected="true"` and focused | Stronger selected fill |
-| focused, not selected | Focus ring inside the row |
+| focused (selected or not) | Focus ring inside the row; a selected row keeps the same selected fill, so muted meta text stays readable |
 | `aria-expanded="true"` / `"false"` | Disclosure points down / to the side |
 | `data-state="completed"` or `"dropped"` | Muted, struck-through title (kept in place until clean-up) |
 | `data-state="dimmed"` | Muted title (on hold, deferred) |
 | `data-state="blocked"` | Muted title |
-| `data-state="leaving"` | Fading out (half opacity) while a clean-up removes it; combine, e.g. `data-state="completed leaving"`, and remove the row when the transition ends |
+| `data-state="leaving"` | Subtle background, muted title, and the mark and actions faded, while a clean-up removes it (text keeps full contrast); combine, e.g. `data-state="completed leaving"`, and remove the row after `--duration-medium` |
 | `data-drop="before"` / `"after"` | Accent line above / below, starting at the row's indent |
 | `data-drop="inside"` | Accent tint and ring: will become a child |
 | `data-state="swiping"` | Turns off the snap-back transition while a finger drags |
@@ -1329,20 +1334,30 @@ and show `data-drop` on the target; Escape cancels the drag.
 
 The checkbox-like circle at the start of an outline row. The button is a
 `--size-target` hit area (44px at touch density); the mark drawn inside it is
-`--size-mark`. `data-state` sets the look, and each state differs by shape as
-well as colour:
+`--size-mark`. `data-state` sets the look. Every ring colour has at least
+3:1 contrast with the surface; some states also differ in shape, others only
+in colour:
 
 | `data-state` | Look |
 | --- | --- |
-| `available` (or none) | Plain control-grey ring |
-| `next` | Ring in the text colour: the next action |
-| `blocked` | Dashed ring |
-| `repeating` | Dotted ring with an inner dot |
-| `overdue` | Danger ring with a danger-tinted fill |
-| `due-soon` | Warning ring with a warning-tinted fill |
-| `flagged` | Flag-coloured ring |
-| `completed` | Accent fill with a check |
-| `dropped` | Ring with a diagonal strike |
+| `data-state` | Look | Distinguished by |
+| --- | --- | --- |
+| `available` (or none) | Plain control-grey ring | (the default) |
+| `next` | Ring in the text colour: the next action | Colour only (darker ring) |
+| `blocked` | Dashed ring | Shape |
+| `repeating` | Dotted ring with an inner dot | Shape |
+| `overdue` | Danger ring with a danger-tinted fill | Colour only |
+| `due-soon` | Warning-text ring with a warning-tinted fill | Colour only |
+| `flagged` | Flag-coloured ring | Colour only |
+| `completed` | Accent fill with a check | Shape (fill and check) |
+| `dropped` | Ring with a diagonal strike | Shape |
+
+The colour-only states need another cue on the row, which the outline
+already shows: a `gambol-date-chip-overdue` or `gambol-date-chip-soon` with
+the date in words for `overdue` and `due-soon`, a filled flag button for
+`flagged`, and the row's position (the first available action) for `next`.
+Put the state in the mark's accessible name too, e.g.
+`aria-label="Complete Book the electrician, overdue"`.
 
 `gambol-mark-square` draws a rounded square instead, for projects and other
 containers. `gambol-mark-badge` adds a small corner icon (e.g. repeat).

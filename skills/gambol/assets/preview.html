@@ -147,6 +147,7 @@
       <symbol id="lucide-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
       <symbol id="lucide-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
       <symbol id="lucide-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+      <symbol id="lucide-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
       <symbol id="lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
       <symbol id="lucide-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
     </svg>
@@ -653,7 +654,7 @@
                 <span class="gambol-topbar-title">Files</span>
                 <div class="gambol-topbar-actions">
                   <a class="gambol-btn gambol-btn-quiet" href="#navigation" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg><span class="gambol-hide-narrow">Settings</span></a>
-                  <button class="gambol-btn gambol-btn-quiet" type="button" title="Sign out" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true">AL</span><span class="gambol-hide-narrow">alice</span></button>
+                  <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-user" /></svg></span><span class="gambol-hide-narrow">alice</span></button>
                 </div>
               </header>
             </div>
@@ -1129,7 +1130,7 @@ endpoint = https://drive.example</code></pre>
           <h2 id="tree-title">Outline and tree</h2>
           <div class="preview-demos">
             <div class="preview-demo preview-demo-wide preview-demo-flush">
-              <span class="preview-caption">Tree: sticky group header, nested rows, selection, focus, editing, meta lines, states, drop indicators, swipe reveal, reorder grip</span>
+              <span class="preview-caption">Tree: sticky group header, nested rows, selection (focus adds a ring, not a darker fill), editing, meta lines, states, drop indicators, swipe reveal, reorder grip</span>
               <section aria-labelledby="tg-home">
                 <div class="gambol-tree-group"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-tag" /></svg><h3 id="tg-home">Home</h3><button class="gambol-btn gambol-btn-quiet gambol-btn-sm" type="button">Add</button></div>
                 <div class="gambol-tree" role="tree" aria-multiselectable="true" aria-labelledby="tg-home">
@@ -1148,7 +1149,7 @@ endpoint = https://drive.example</code></pre>
                   <div class="gambol-tree-content">
                     <button class="gambol-mark" type="button" role="checkbox" aria-checked="false" data-state="overdue" aria-label="Complete" tabindex="-1"></button>
                     <div class="gambol-tree-body">
-                      <span class="gambol-tree-title">Book the electrician (selected and focused)</span>
+                      <span class="gambol-tree-title">Book the electrician (selected; Tab here to see the focus ring)</span>
                       <span class="gambol-tree-meta"><span class="gambol-truncate">Renovation</span><span class="gambol-chip gambol-chip-accent"><span>calls</span><button class="gambol-chip-remove" type="button" tabindex="-1" aria-label="Remove tag calls"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-x" /></svg></button></span><span class="gambol-date-chip gambol-date-chip-overdue"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-clock" /></svg>Yesterday</span><span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-sticky-note" /></svg></span><span><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-paperclip" /></svg>2</span></span>
                     </div>
                     <div class="gambol-tree-actions"><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm gambol-btn-flag" type="button" tabindex="-1" aria-pressed="true" aria-label="Flagged"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-flag" /></svg></button><button class="gambol-btn gambol-btn-quiet gambol-btn-icon gambol-btn-sm" type="button" tabindex="-1" aria-label="Row actions"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-ellipsis" /></svg></button></div>
@@ -1365,7 +1366,7 @@ endpoint = https://drive.example</code></pre>
                     <a class="gambol-brand" href="#layouts"><span class="gambol-brand-mark"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-hard-drive" /></svg></span>JiveDrive</a>
                     <div class="gambol-topbar-actions">
                       <a class="gambol-btn gambol-btn-quiet gambol-btn-icon" href="#layouts" aria-label="Settings"><svg class="gambol-icon" aria-hidden="true"><use href="#lucide-settings" /></svg></a>
-                      <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true">AL</span><span class="gambol-hide-narrow">alice</span></button>
+                      <button class="gambol-btn gambol-btn-quiet" type="button" aria-label="alice"><span class="gambol-avatar gambol-avatar-sm" aria-hidden="true"><svg class="gambol-icon gambol-icon-sm" aria-hidden="true"><use href="#lucide-user" /></svg></span><span class="gambol-hide-narrow">alice</span></button>
                     </div>
                   </header>
                   <div class="gambol-shell-main">

@@ -612,7 +612,7 @@
       <section class="explorer-section" aria-labelledby="screens-title">
         <div class="explorer-section-intro">
           <h2 id="screens-title">Screens</h2>
-          <p class="gambol-muted">Screens from JiveDrive and prana-bindu, each the same page at desktop and phone size. Compare shows one screen in every palette, every typeface, or light and dark at once.</p>
+          <p class="gambol-muted">Screens from JiveDrive and prana-bindu, each the same page at desktop and phone size. Compare shows one screen in every palette, every typeface, or light and dark at once. With density on Auto, phone frames use touch and desktop frames compact, as the real devices would.</p>
         </div>
         <div class="gambol-cluster gambol-gap-lg explorer-toolbar">
           <div class="gambol-field">
@@ -859,8 +859,17 @@
         let frames = [];
         let built = "";
 
-        function frameUrl(screen, overrides) {
-          return `screens/${screen}.html${switcher.hashFor({ ...switcher.read(), ...overrides })}`;
+        // A frame's choice: the page's, with the frame's overrides. Auto
+        // density follows the pointer, which here is the desktop's, so each
+        // frame gets the density its device would pick: touch on a phone.
+        function frameState(spec) {
+          const state = { ...switcher.read(), ...spec.overrides };
+          if (state.density === "auto") state.density = spec.device === "phone" ? "touch" : "compact";
+          return state;
+        }
+
+        function frameUrl(screen, state) {
+          return `screens/${screen}.html${switcher.hashFor(state)}`;
         }
 
         function build(current) {
@@ -893,16 +902,15 @@
             const button = figure.querySelector("button");
             frame.dataset.device = spec.device;
             iframe.title = `${screen.app} ${screen.name.toLowerCase()} screen, ${spec.device === "phone" ? "phone" : "desktop"} size${spec.choice ? `, ${spec.caption}` : ""}`;
-            const url = frameUrl(screen.id, spec.overrides);
+            const url = frameUrl(screen.id, frameState(spec));
             iframe.src = url;
-            figure.querySelector(".gambol-truncate").textContent = spec.caption;
             if (spec.choice) {
               button.hidden = false;
               button.addEventListener("click", () => switcher.set({ [spec.choice.key]: spec.choice.variant.id }));
             }
             container.append(figure);
             resizer.observe(frame);
-            return { iframe, button, url, spec };
+            return { iframe, button, url, spec, caption: figure.querySelector(".gambol-truncate") };
           });
           stage.replaceChildren(container);
         }
@@ -919,11 +927,13 @@
           // Restyle the frames by changing only their hash: no reload.
           const screen = byId.get(current.screen);
           for (const frame of frames) {
-            const url = frameUrl(screen.id, frame.spec.overrides);
+            const frameChoice = frameState(frame.spec);
+            const url = frameUrl(screen.id, frameChoice);
             if (url !== frame.url) {
               frame.url = url;
               frame.iframe.contentWindow.location.replace(new URL(url, location.href).href);
             }
+            frame.caption.textContent = `${frame.spec.caption}, ${frameChoice.density}`;
             const choice = frame.spec.choice;
             if (choice) {
               const chosen = state[choice.key] === choice.variant.id;

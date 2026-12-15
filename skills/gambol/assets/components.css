@@ -2024,25 +2024,38 @@
   }
 
   .gambol-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: calc(var(--line-height-sm) + var(--space-2));
-    padding: 0 var(--space-2);
+    display: inline-block;
+    flex-shrink: 1;
+    min-width: calc(var(--space-2) * 3);
+    max-width: 100%;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-full);
     background: var(--color-surface-subtle);
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-sm);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    vertical-align: middle;
 
     &::before {
       content: "";
+      display: inline-block;
       width: var(--space-2);
       height: var(--space-2);
+      margin-inline-end: var(--space-2);
       border-radius: var(--radius-full);
       background: var(--color-accent);
+      vertical-align: middle;
       animation: gambol-pulse var(--duration-pulse) var(--easing) infinite;
+    }
+  }
+
+  /* In a bar on a phone the pill shrinks to its dot; the text is still read. */
+  @media (max-width: 48rem) {
+    :is(.gambol-topbar, .gambol-page-actions, .gambol-subbar) .gambol-status-pill {
+      width: calc(var(--space-2) * 3);
     }
   }
 
@@ -2245,11 +2258,12 @@
       calc(var(--space-4) + var(--safe-left));
     border-block-end: var(--border-width) solid var(--color-border);
     background: var(--color-surface);
+    overflow-x: clip;
   }
 
   .gambol-topbar-title {
-    flex: 1 1 auto;
-    min-width: min(calc(var(--size-control) * 3), 40%);
+    flex: 1 1 0%;
+    min-width: min(calc(var(--size-control) * 2), 30%);
     margin: 0;
     overflow: hidden;
     font-size: var(--font-size-lg);
@@ -2265,10 +2279,19 @@
 
   .gambol-topbar-actions {
     display: flex;
-    flex: none;
+    flex: 0 1 auto;
     align-items: center;
     gap: var(--space-1);
+    min-width: 0;
     margin-inline-start: auto;
+
+    & > * {
+      flex: none;
+    }
+
+    & > .gambol-status-pill {
+      flex: 0 1 auto;
+    }
   }
 
   .gambol-section-label {
@@ -2381,12 +2404,17 @@
       background: var(--color-surface-selected-strong);
       font-weight: var(--font-weight-medium);
 
+      color: var(--color-text);
+
       & > .gambol-sidenav-count {
         color: var(--color-text);
       }
     }
 
-    &[data-state="dimmed"] {
+    &[data-state="dimmed"]:not(
+        [aria-current]:not([aria-current="false"]),
+        :has(> a[aria-current]:not([aria-current="false"]))
+      ) {
       color: var(--color-text-muted);
     }
 
@@ -4177,8 +4205,18 @@
     background: var(--color-surface);
     overflow: hidden;
 
+    /* The ring is drawn above the row content, which has its own fill. */
     &:focus-visible {
-      outline-offset: calc(-1 * var(--focus-width));
+      outline: none;
+
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: 3;
+        inset: 0;
+        border: var(--focus-width) solid var(--color-focus);
+        pointer-events: none;
+      }
     }
 
     &[data-drop="before"]::before,
@@ -4205,8 +4243,20 @@
     }
 
     &[data-state~="leaving"] {
-      opacity: 0.5;
-      transition: opacity var(--duration-medium) var(--easing);
+      background: var(--color-surface-subtle);
+
+      & > .gambol-tree-content {
+        background: var(--color-surface-subtle);
+      }
+
+      & :is(.gambol-mark, .gambol-disclosure, .gambol-tree-actions) {
+        opacity: 0.5;
+        transition: opacity var(--duration-medium) var(--easing);
+      }
+
+      & .gambol-tree-title {
+        color: var(--color-text-muted);
+      }
     }
   }
 
@@ -4232,10 +4282,6 @@
       background: var(--color-surface-selected);
     }
 
-    .gambol-tree-row[aria-selected="true"]:focus-visible > &,
-    .gambol-tree-row[aria-selected="true"]:focus-within > & {
-      background: var(--color-surface-selected-strong);
-    }
 
     & > .gambol-disclosure {
       position: absolute;
@@ -4292,11 +4338,11 @@
 
   .gambol-tree-title-input {
     display: block;
-    width: 100%;
     min-width: 0;
+    width: calc(100% + var(--space-2));
     min-height: var(--size-control-sm);
-    margin: calc((var(--line-height-md) - var(--size-control-sm)) / 2) 0;
-    padding: 0;
+    margin: 0 calc(-1 * var(--space-1));
+    padding: 0 var(--space-1);
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
@@ -4304,11 +4350,23 @@
     font: inherit;
     line-height: var(--line-height-md);
     outline: var(--border-width-strong) solid var(--color-accent);
-    outline-offset: var(--space-05);
+    outline-offset: 0;
 
     &:focus-visible {
       outline-color: var(--color-focus);
     }
+
+    & + .gambol-tree-meta {
+      margin-block-start: var(--space-1);
+    }
+  }
+
+  /* The taller editor takes its extra height out of the row padding. */
+  .gambol-tree-body:has(> .gambol-tree-title-input) {
+    padding-block: calc(
+      var(--gambol-tree-pad) -
+        (var(--size-control-sm) - var(--line-height-md)) / 2
+    );
   }
 
   .gambol-tree-meta {
@@ -4533,7 +4591,7 @@
     }
 
     &[data-state="due-soon"] {
-      --gambol-mark-border: var(--color-warning);
+      --gambol-mark-border: var(--color-warning-text);
       --gambol-mark-fill: var(--color-warning-subtle);
     }
 

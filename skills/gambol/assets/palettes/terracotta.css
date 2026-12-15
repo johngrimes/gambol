@@ -21,7 +21,7 @@
     --color-surface-hover: light-dark(#f8eee4, #29221e); /* row or item under the pointer */
     --color-surface-active: light-dark(#ece1d5, #332c28); /* pressed control, progress track, skeleton */
     --color-surface-selected: light-dark(#f9e3d5, #3e281c); /* selected row */
-    --color-surface-selected-strong: light-dark(#f0ceb8, #543221); /* current navigation item; selected and focused row */
+    --color-surface-selected-strong: light-dark(#f0ceb8, #543221); /* current navigation item */
     --color-overlay: light-dark(#fffcf9, #28211d); /* menus, popovers, dialogs, sheets */
     --color-inverse-surface: light-dark(#322a20, #ece2dd); /* toast and tooltip background */
     --color-inverse-text: light-dark(#fbf4eb, #251c15); /* text on the inverse surface */
